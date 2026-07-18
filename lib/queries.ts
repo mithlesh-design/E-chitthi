@@ -9,7 +9,9 @@ import {
   caseActions,
   caseResponses,
   departments,
+  caseSlaTimers,
 } from "@/db/schema";
+import { inArray } from "drizzle-orm";
 import type { CaseStatus } from "@/lib/case-status";
 
 export async function getCasesByStatus(status: CaseStatus, limit = 50) {
@@ -199,4 +201,62 @@ export async function getDispatchLog() {
     .where(eq(caseCommunications.approvalState, "dispatched"))
     .orderBy(desc(caseCommunications.dispatchedAt))
     .limit(100);
+}
+
+export async function getDepartmentInbox(departmentId: string) {
+  return db
+    .select()
+    .from(grievanceCases)
+    .where(
+      and(
+        eq(grievanceCases.currentDepartmentId, departmentId),
+        inArray(grievanceCases.currentStatus, ["forwarded", "awaiting_dept_response", "action_received"])
+      )
+    )
+    .orderBy(desc(grievanceCases.updatedAt))
+    .limit(100);
+}
+
+export async function getCaseResponses(caseId: string) {
+  return db
+    .select()
+    .from(caseResponses)
+    .where(eq(caseResponses.caseId, caseId))
+    .orderBy(desc(caseResponses.submittedAt));
+}
+
+export async function getDepartmentResponses(departmentId: string) {
+  return db
+    .select()
+    .from(caseResponses)
+    .where(eq(caseResponses.departmentId, departmentId))
+    .orderBy(desc(caseResponses.submittedAt))
+    .limit(100);
+}
+
+export type SlaStatus = "none" | "on_time" | "due_soon" | "breached";
+
+export async function getSlaForCases(caseIds: string[]): Promise<Map<string, { dueAt: Date; breached: boolean }>> {
+  if (caseIds.length === 0) return new Map();
+  const rows = await db
+    .select()
+    .from(caseSlaTimers)
+    .where(inArray(caseSlaTimers.caseId, caseIds))
+    .orderBy(desc(caseSlaTimers.startedAt));
+  const map = new Map<string, { dueAt: Date; breached: boolean }>();
+  for (const r of rows) {
+    if (!map.has(r.caseId)) map.set(r.caseId, { dueAt: r.dueAt, breached: r.breached });
+  }
+  return map;
+}
+
+export async function getTrackedCases() {
+  const cases = await db
+    .select()
+    .from(grievanceCases)
+    .where(inArray(grievanceCases.currentStatus, ["forwarded", "awaiting_dept_response"]))
+    .orderBy(desc(grievanceCases.updatedAt))
+    .limit(100);
+  const sla = await getSlaForCases(cases.map((c) => c.id));
+  return cases.map((c) => ({ ...c, sla: sla.get(c.id) ?? null }));
 }

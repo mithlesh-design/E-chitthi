@@ -10,6 +10,7 @@ import { recordAudit } from "@/lib/audit";
 import { notifyCitizen } from "@/lib/notifications";
 import { canTransition } from "@/lib/case-status";
 import { CITIZEN_MILESTONE } from "@/lib/case-status";
+import { startSlaTimer } from "@/lib/sla";
 
 type ApprovalState = "draft" | "pending_approval" | "approved" | "signed" | "dispatched" | "rejected";
 type CommType =
@@ -116,7 +117,12 @@ export async function dispatchDraft(id: string, actorId: string, channel: "offic
 
   if (c.type === "forwarding_letter" && c.targetDepartmentId) {
     const [gc] = await db
-      .select({ status: grievanceCases.currentStatus, citizenId: grievanceCases.citizenId, ref: grievanceCases.referenceNumber })
+      .select({
+        status: grievanceCases.currentStatus,
+        citizenId: grievanceCases.citizenId,
+        ref: grievanceCases.referenceNumber,
+        priority: grievanceCases.priority,
+      })
       .from(grievanceCases)
       .where(eq(grievanceCases.id, c.caseId))
       .limit(1);
@@ -147,6 +153,8 @@ export async function dispatchDraft(id: string, actorId: string, channel: "offic
         isPrimary: true,
         assignedBy: actorId,
       });
+
+      await startSlaTimer(c.caseId, c.targetDepartmentId, gc.priority);
 
       await notifyCitizen({
         caseId: c.caseId,

@@ -7,6 +7,7 @@ import {
   getCaseCommunications,
 } from "@/lib/queries";
 import { findRelatedCases } from "@/lib/duplicate";
+import { getActiveSlaTimer } from "@/lib/sla";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -20,11 +21,12 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
   if (!detail) notFound();
 
   const { case: c, documents } = detail;
-  const [timeline, triage, related, comms] = await Promise.all([
+  const [timeline, triage, related, comms, sla] = await Promise.all([
     getCaseTimeline(id),
     getLatestTriage(id),
     findRelatedCases(id),
     getCaseCommunications(id),
+    getActiveSlaTimer(id),
   ]);
   const original = documents.find((d) => d.kind === "original");
 
@@ -98,6 +100,28 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
               <TriagePanel caseId={c.id} status={c.currentStatus} suggestions={triage} />
             </CardContent>
           </Card>
+
+          {sla && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Department SLA</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p
+                  className={`text-sm ${
+                    sla.breached || new Date(sla.dueAt) < new Date()
+                      ? "text-destructive font-medium"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {sla.breached || new Date(sla.dueAt) < new Date()
+                    ? "Breached — "
+                    : "Response due by "}
+                  <span className="tabular-nums">{new Date(sla.dueAt).toLocaleString()}</span>
+                </p>
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>

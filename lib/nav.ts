@@ -14,6 +14,7 @@ export const OFFICE_NAV: NavItem[] = [
   { label: "Case queue", href: "/office/cases", icon: "Layers", requires: PERMISSIONS.CASE_VIEW },
   { label: "Correspondence", href: "/office/correspondence", icon: "Mail", requires: PERMISSIONS.DRAFT_CREATE },
   { label: "Dispatch", href: "/office/dispatch", icon: "Send", requires: PERMISSIONS.DISPATCH_SIGN },
+  { label: "Tracking", href: "/office/tracking", icon: "Radar", requires: PERMISSIONS.CASE_VIEW },
   { label: "Analytics", href: "/office/analytics", icon: "BarChart3", requires: PERMISSIONS.ANALYTICS_VIEW },
   { label: "Admin", href: "/admin", icon: "Settings", requires: PERMISSIONS.ADMIN_CONFIG },
 ];
