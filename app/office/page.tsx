@@ -1,41 +1,35 @@
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
-import type { CaseStatus } from "@/lib/case-status";
-import { Clock, Inbox, ShieldAlert, TimerReset } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { countCasesByStatus } from "@/lib/case-service";
+import { getRecentCases } from "@/lib/queries";
+import { Clock, Inbox, Layers, ShieldAlert } from "lucide-react";
 
-/* Dashboard shell. KPI tiles + a role-based work queue. Data is placeholder
-   until the case service and DB are wired (M2+); the layout, tokens, and
-   queue structure are the deliverable here. */
+export default async function OfficeDashboard() {
+  const [counts, recent] = await Promise.all([countCasesByStatus(), getRecentCases(10)]);
 
-const KPIS = [
-  { label: "New today", value: "0", icon: Inbox, hint: "awaiting registration" },
-  { label: "In my queue", value: "0", icon: Clock, hint: "assigned to you" },
-  { label: "SLA at risk", value: "0", icon: TimerReset, hint: "due < 24h" },
-  { label: "Escalated", value: "0", icon: ShieldAlert, hint: "needs attention" },
-];
+  const kpis = [
+    { label: "Received", value: counts.received ?? 0, icon: Inbox, hint: "awaiting registration" },
+    { label: "Under review", value: counts.under_review ?? 0, icon: Clock, hint: "in triage" },
+    { label: "Forwarded", value: counts.forwarded ?? 0, icon: Layers, hint: "with departments" },
+    { label: "Reopened", value: counts.reopened ?? 0, icon: ShieldAlert, hint: "needs attention" },
+  ];
 
-type Row = {
-  ref: string;
-  subject: string;
-  district: string;
-  status: CaseStatus;
-  updated: string;
-};
-
-const SAMPLE: Row[] = [];
-
-export default function OfficeDashboard() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">
-          Work queues and grievance status at a glance.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-semibold">Dashboard</h1>
+          <p className="text-sm text-muted-foreground">Work queues and grievance status at a glance.</p>
+        </div>
+        <Link href="/office/intake">
+          <Button size="sm">New intake</Button>
+        </Link>
       </div>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {KPIS.map((kpi) => (
+        {kpis.map((kpi) => (
           <Card key={kpi.label}>
             <CardContent className="flex items-start justify-between p-5">
               <div>
@@ -51,7 +45,7 @@ export default function OfficeDashboard() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Case queue</CardTitle>
+          <CardTitle>Recent cases</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
@@ -66,26 +60,24 @@ export default function OfficeDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {SAMPLE.length === 0 ? (
+                {recent.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-5 py-12 text-center text-muted-foreground">
-                      No cases yet. Provision the database and register the first grievance to
-                      populate this queue.
+                      No cases yet. Create the first intake to populate this queue.
                     </td>
                   </tr>
                 ) : (
-                  SAMPLE.map((row) => (
-                    <tr
-                      key={row.ref}
-                      className="border-b border-border transition-colors hover:bg-muted"
-                    >
-                      <td className="px-5 py-3 font-mono text-xs tabular-nums">{row.ref}</td>
-                      <td className="px-5 py-3">{row.subject}</td>
-                      <td className="px-5 py-3">{row.district}</td>
+                  recent.map((c) => (
+                    <tr key={c.id} className="border-b border-border hover:bg-muted">
+                      <td className="px-5 py-3 font-mono text-xs tabular-nums">{c.referenceNumber}</td>
+                      <td className="px-5 py-3">{c.title ?? "—"}</td>
+                      <td className="px-5 py-3">{c.district ?? "—"}</td>
                       <td className="px-5 py-3">
-                        <StatusBadge status={row.status} />
+                        <StatusBadge status={c.currentStatus} />
                       </td>
-                      <td className="px-5 py-3 tabular-nums text-muted-foreground">{row.updated}</td>
+                      <td className="px-5 py-3 tabular-nums text-muted-foreground">
+                        {new Date(c.updatedAt).toLocaleDateString()}
+                      </td>
                     </tr>
                   ))
                 )}

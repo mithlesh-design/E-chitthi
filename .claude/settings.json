@@ -17,7 +17,9 @@
       "Bash(node -e \"const p=require\\('./package.json'\\);console.log\\(JSON.stringify\\({dep:p.dependencies,dev:p.devDependencies},null,1\\)\\)\")",
       "Bash(npm run *)",
       "Bash(DATABASE_URL=\"postgresql://u:p@localhost/db\" AUTH_SECRET=\"build-only-secret\" npm run build)",
-      "Bash(git commit -q -m 'M1: Next.js foundation — auth, RBAC, design system, dashboard shell *)"
+      "Bash(git commit -q -m 'M1: Next.js foundation — auth, RBAC, design system, dashboard shell *)",
+      "Bash(DATABASE_URL=\"postgresql://u:p@localhost/db\" AUTH_SECRET=\"build-only\" BLOB_READ_WRITE_TOKEN=\"vercel_blob_rw_x\" npm run build)",
+      "Bash(git commit -q -m 'M2: intake & registration pipeline *)"
     ]
   }
 }

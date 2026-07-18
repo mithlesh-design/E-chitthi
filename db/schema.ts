@@ -10,7 +10,6 @@ import {
   jsonb,
   real,
   index,
-  uniqueIndex,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
