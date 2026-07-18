@@ -26,7 +26,8 @@
       "Bash(git commit -q -m 'M5: department tracking, SLA engine, reminders + escalation *)",
       "Skill(dataviz)",
       "Skill(dataviz:*)",
-      "Bash(git commit -q -m 'M6: citizen portal + analytics \\(completes Phase 2\\) *)"
+      "Bash(git commit -q -m 'M6: citizen portal + analytics \\(completes Phase 2\\) *)",
+      "Bash(git commit -q -m 'Phase 3: clustering, case groups, smart batch forwarding, staff search *)"
     ]
   }
 }

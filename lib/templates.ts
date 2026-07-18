@@ -45,6 +45,14 @@ export const TEMPLATES: LetterTemplate[] = [
     variables: ["complainant", "reference", "outcome"],
   },
   {
+    key: "covering_v1",
+    type: "common_covering_letter",
+    name: "Common covering letter (batch)",
+    subject: "Forwarding of {{count}} grievances regarding {{category}}",
+    body: `To,\nThe Nodal Officer, {{department}}\n\nSubject: Grouped grievances — {{category}}\n\nA batch of {{count}} grievances concerning {{category}} is forwarded herewith for examination and necessary action. The individual grievance references are enclosed.\n\nYou are requested to take appropriate action on each and report the action taken within the stipulated period.\n\nYours faithfully,\nPublic Grievance Cell`,
+    variables: ["department", "count", "category"],
+  },
+  {
     key: "reminder_v1",
     type: "reminder_notice",
     name: "Reminder to department",
