@@ -4,7 +4,8 @@
       "Bash(git init *)",
       "Bash(python3 ~/.claude/skills/ui-ux-pro-max/scripts/search.py \"government grievance case management enterprise admin dashboard trustworthy institutional data-dense\" --design-system -f markdown -p \"E-Chitthi\")",
       "Bash(git add *)",
-      "Bash(git commit -q -m 'Plan: E-Chitthi grievance platform foundation *)"
+      "Bash(git commit -q -m 'Plan: E-Chitthi grievance platform foundation *)",
+      "Bash(git commit -q -m 'Lock Drizzle ORM; add full schema for all 18 entities *)"
     ]
   }
 }

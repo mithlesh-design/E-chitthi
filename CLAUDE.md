@@ -25,7 +25,7 @@ layer is weak, the product fails regardless of AI quality.
 
 ## Stack (prototype/demo posture — designed for on-prem later)
 - **Framework:** Next.js (App Router) — UI + Route Handlers/Server Actions. TypeScript, no `any`.
-- **DB:** PostgreSQL via Vercel Marketplace (Neon). Prisma or Drizzle ORM.
+- **DB:** PostgreSQL via Vercel Marketplace (Neon). **Drizzle ORM (locked)** — see `db/schema.ts`.
 - **Object storage:** Vercel Blob (scans, attachments, signed letters).
 - **Auth:** Role-based; NextAuth/Auth.js for prototype.
 - **AI:** Vercel AI SDK v6 through AI Gateway → Claude (`anthropic/claude-...`). Cloud OCR for demo.
