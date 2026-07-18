@@ -276,6 +276,7 @@ export const caseCommunications = pgTable(
     type: communicationTypeEnum("type").notNull(),
     direction: communicationDirectionEnum("direction").notNull(),
     channel: dispatchChannelEnum("channel"),
+    targetDepartmentId: uuid("target_department_id").references(() => departments.id),
     subject: varchar("subject", { length: 300 }),
     body: text("body"),
     templateId: uuid("template_id").references(() => templates.id),

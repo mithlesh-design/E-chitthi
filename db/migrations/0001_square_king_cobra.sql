@@ -1,0 +1,2 @@
+ALTER TABLE "case_communications" ADD COLUMN "target_department_id" uuid;--> statement-breakpoint
+ALTER TABLE "case_communications" ADD CONSTRAINT "case_communications_target_department_id_departments_id_fk" FOREIGN KEY ("target_department_id") REFERENCES "public"."departments"("id") ON DELETE no action ON UPDATE no action;

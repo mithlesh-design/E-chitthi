@@ -1,12 +1,18 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getCaseDetail, getCaseTimeline, getLatestTriage } from "@/lib/queries";
+import {
+  getCaseDetail,
+  getCaseTimeline,
+  getLatestTriage,
+  getCaseCommunications,
+} from "@/lib/queries";
 import { findRelatedCases } from "@/lib/duplicate";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
 import { Timeline } from "@/components/timeline";
 import { TriagePanel } from "@/components/triage-panel";
-import { FileText } from "lucide-react";
+import { FileText, PenSquare } from "lucide-react";
 
 export default async function CaseWorkbench({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,10 +20,11 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
   if (!detail) notFound();
 
   const { case: c, documents } = detail;
-  const [timeline, triage, related] = await Promise.all([
+  const [timeline, triage, related, comms] = await Promise.all([
     getCaseTimeline(id),
     getLatestTriage(id),
     findRelatedCases(id),
+    getCaseCommunications(id),
   ]);
   const original = documents.find((d) => d.kind === "original");
 
@@ -30,7 +37,14 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
             {c.title ?? "Untitled"} · {c.district ?? "—"} · {c.sourceChannel.replace(/_/g, " ")}
           </p>
         </div>
-        <StatusBadge status={c.currentStatus} />
+        <div className="flex items-center gap-3">
+          <Link href={`/office/cases/${c.id}/correspondence/new`}>
+            <Button size="sm" variant="outline">
+              <PenSquare /> New correspondence
+            </Button>
+          </Link>
+          <StatusBadge status={c.currentStatus} />
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -82,6 +96,30 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
             </CardHeader>
             <CardContent>
               <TriagePanel caseId={c.id} status={c.currentStatus} suggestions={triage} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Correspondence ({comms.length})</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              {comms.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No letters drafted yet.</p>
+              ) : (
+                comms.map((m) => (
+                  <Link
+                    key={m.id}
+                    href={`/office/correspondence/${m.id}`}
+                    className="flex items-center justify-between rounded-md border border-border p-2 text-sm hover:bg-muted"
+                  >
+                    <span className="capitalize">{m.type.replace(/_/g, " ")}</span>
+                    <span className="text-xs capitalize text-muted-foreground">
+                      {m.approvalState.replace(/_/g, " ")}
+                    </span>
+                  </Link>
+                ))
+              )}
             </CardContent>
           </Card>
 

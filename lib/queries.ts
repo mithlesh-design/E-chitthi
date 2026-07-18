@@ -8,6 +8,7 @@ import {
   caseCommunications,
   caseActions,
   caseResponses,
+  departments,
 } from "@/db/schema";
 import type { CaseStatus } from "@/lib/case-status";
 
@@ -149,4 +150,53 @@ export async function getCaseTimeline(caseId: string): Promise<TimelineEvent[]> 
   ];
 
   return events.sort((a, b) => b.at.getTime() - a.at.getTime());
+}
+
+export async function getActiveDepartments() {
+  return db
+    .select({ id: departments.id, name: departments.name, code: departments.code })
+    .from(departments)
+    .where(eq(departments.active, true))
+    .orderBy(departments.name);
+}
+
+export async function getCommunication(id: string) {
+  const [comm] = await db
+    .select()
+    .from(caseCommunications)
+    .where(eq(caseCommunications.id, id))
+    .limit(1);
+  if (!comm) return null;
+  const [gc] = await db
+    .select({ referenceNumber: grievanceCases.referenceNumber })
+    .from(grievanceCases)
+    .where(eq(grievanceCases.id, comm.caseId))
+    .limit(1);
+  return { comm, referenceNumber: gc?.referenceNumber ?? "" };
+}
+
+export async function getCaseCommunications(caseId: string) {
+  return db
+    .select()
+    .from(caseCommunications)
+    .where(eq(caseCommunications.caseId, caseId))
+    .orderBy(desc(caseCommunications.createdAt));
+}
+
+export async function getPendingCorrespondence() {
+  return db
+    .select()
+    .from(caseCommunications)
+    .where(ne(caseCommunications.approvalState, "dispatched"))
+    .orderBy(desc(caseCommunications.updatedAt))
+    .limit(100);
+}
+
+export async function getDispatchLog() {
+  return db
+    .select()
+    .from(caseCommunications)
+    .where(eq(caseCommunications.approvalState, "dispatched"))
+    .orderBy(desc(caseCommunications.dispatchedAt))
+    .limit(100);
 }

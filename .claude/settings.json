@@ -21,7 +21,8 @@
       "Bash(DATABASE_URL=\"postgresql://u:p@localhost/db\" AUTH_SECRET=\"build-only\" BLOB_READ_WRITE_TOKEN=\"vercel_blob_rw_x\" npm run build)",
       "Bash(git commit -q -m 'M2: intake & registration pipeline *)",
       "Bash(node -e \"console.log\\('ai', require\\('./node_modules/ai/package.json'\\).version\\)\")",
-      "Bash(git commit -q -m 'M3: triage engine + timeline-centered case workbench *)"
+      "Bash(git commit -q -m 'M3: triage engine + timeline-centered case workbench *)",
+      "Bash(git commit -q -m 'M4: drafting, approval chain, digital signature, dispatch + routing *)"
     ]
   }
 }

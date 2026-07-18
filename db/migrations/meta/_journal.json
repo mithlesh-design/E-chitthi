@@ -8,6 +8,13 @@
       "when": 1784368540071,
       "tag": "0000_spotty_random",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1784382402417,
+      "tag": "0001_square_king_cobra",
+      "breakpoints": true
     }
   ]
 }
