@@ -11,6 +11,7 @@ import { recordAudit } from "@/lib/audit";
 import { notifyCitizen } from "@/lib/notifications";
 import { canTransition } from "@/lib/case-status";
 import { uploadCaseDocument } from "@/lib/documents";
+import { scoreAndStoreResponse } from "@/lib/ai/response-score";
 
 async function assertOwnedByActorDept(caseId: string, departmentId?: string | null) {
   const [gc] = await db
@@ -19,6 +20,7 @@ async function assertOwnedByActorDept(caseId: string, departmentId?: string | nu
       dept: grievanceCases.currentDepartmentId,
       citizenId: grievanceCases.citizenId,
       ref: grievanceCases.referenceNumber,
+      complaintText: grievanceCases.complaintText,
     })
     .from(grievanceCases)
     .where(eq(grievanceCases.id, caseId))
@@ -148,6 +150,12 @@ export async function postResponse(_prev: ResponseState, formData: FormData): Pr
       citizenId: gc.citizenId,
       subject: `Grievance ${gc.ref} — action received`,
       body: "The concerned department has reported the action taken on your grievance.",
+    });
+    // advisory AI scoring for the officer's accept/close decision (best-effort)
+    await scoreAndStoreResponse({
+      caseId: d.caseId,
+      complaintText: gc.complaintText,
+      actionTaken: d.actionTaken,
     });
   }
 

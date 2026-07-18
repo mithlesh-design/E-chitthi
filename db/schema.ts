@@ -104,6 +104,9 @@ export const aiInferenceTypeEnum = pgEnum("ai_inference_type", [
   "abuse_flag",
   "draft_generation",
   "response_summary",
+  "response_score",
+  "translation",
+  "transcription",
 ]);
 
 export const notificationChannelEnum = pgEnum("notification_channel", ["email", "sms", "in_app"]);

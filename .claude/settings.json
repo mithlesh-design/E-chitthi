@@ -28,7 +28,8 @@
       "Skill(dataviz:*)",
       "Bash(git commit -q -m 'M6: citizen portal + analytics \\(completes Phase 2\\) *)",
       "Bash(git commit -q -m 'Phase 3: clustering, case groups, smart batch forwarding, staff search *)",
-      "Bash(git commit -q -m 'Add demo-data seed + provision/verify guide *)"
+      "Bash(git commit -q -m 'Add demo-data seed + provision/verify guide *)",
+      "Bash(git commit -q -m 'Phase 3 complete: response scoring, multilingual, policy-aware drafting, voice *)"
     ]
   }
 }

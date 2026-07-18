@@ -9,6 +9,7 @@ import { PERMISSIONS } from "@/lib/rbac";
 import { recordAudit } from "@/lib/audit";
 import { canTransition } from "@/lib/case-status";
 import { generateTriage, TRIAGE_MODEL } from "@/lib/ai/triage";
+import { translateAndStore } from "@/lib/ai/translate";
 
 async function loadCase(caseId: string) {
   const [c] = await db
@@ -115,6 +116,14 @@ export async function runTriage(caseId: string) {
     actorType: "machine",
     after: { confidence: result.confidence, model: TRIAGE_MODEL },
   });
+  revalidatePath(`/office/cases/${caseId}`);
+}
+
+export async function translateCaseAction(caseId: string) {
+  await requirePermission(PERMISSIONS.CASE_VIEW);
+  const c = await loadCase(caseId);
+  if (!c?.complaintText) return;
+  await translateAndStore(caseId, c.complaintText);
   revalidatePath(`/office/cases/${caseId}`);
 }
 

@@ -5,9 +5,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePermission } from "@/lib/guard";
 import { PERMISSIONS } from "@/lib/rbac";
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { grievanceCases } from "@/db/schema";
 import { createIntakeCase } from "@/lib/case-service";
 import { uploadCaseDocument } from "@/lib/documents";
 import { processDocumentOcr } from "@/lib/ocr";
+import { transcribeAndStore } from "@/lib/ai/transcribe";
 
 const intakeSchema = z.object({
   sourceChannel: z.enum([
@@ -68,6 +72,23 @@ export async function createIntake(_prev: IntakeState, formData: FormData): Prom
       uploadedBy: actor.id,
     });
     await processDocumentOcr(doc.id, created.id);
+  }
+
+  const voice = formData.get("voice");
+  if (voice instanceof File && voice.size > 0) {
+    const doc = await uploadCaseDocument({
+      caseId: created.id,
+      file: voice,
+      kind: "attachment",
+      uploadedBy: actor.id,
+    });
+    const transcript = await transcribeAndStore(created.id, doc.id, voice);
+    if (!d.complaintText && transcript) {
+      await db
+        .update(grievanceCases)
+        .set({ complaintText: transcript, updatedAt: new Date() })
+        .where(eq(grievanceCases.id, created.id));
+    }
   }
 
   revalidatePath("/office/registration");

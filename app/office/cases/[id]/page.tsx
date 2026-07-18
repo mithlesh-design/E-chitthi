@@ -5,6 +5,7 @@ import {
   getCaseTimeline,
   getLatestTriage,
   getCaseCommunications,
+  getLatestInference,
 } from "@/lib/queries";
 import { findRelatedCases } from "@/lib/duplicate";
 import { getActiveSlaTimer } from "@/lib/sla";
@@ -13,6 +14,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Timeline } from "@/components/timeline";
 import { TriagePanel } from "@/components/triage-panel";
+import { TranslateButton } from "@/components/translate-button";
 import { FileText, PenSquare } from "lucide-react";
 
 export default async function CaseWorkbench({ params }: { params: Promise<{ id: string }> }) {
@@ -21,14 +23,22 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
   if (!detail) notFound();
 
   const { case: c, documents } = detail;
-  const [timeline, triage, related, comms, sla] = await Promise.all([
+  const [timeline, triage, related, comms, sla, translation, score] = await Promise.all([
     getCaseTimeline(id),
     getLatestTriage(id),
     findRelatedCases(id),
     getCaseCommunications(id),
     getActiveSlaTimer(id),
+    getLatestInference(id, "translation"),
+    getLatestInference(id, "response_score"),
   ]);
   const original = documents.find((d) => d.kind === "original");
+  const translationOut = translation?.output as
+    | { translated: string; detectedLanguage: string; isAlreadyEnglish: boolean }
+    | undefined;
+  const scoreOut = score?.output as
+    | { overall: number; recommendation: string; addressesComplaint: boolean; issues: string[] }
+    | undefined;
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
@@ -60,6 +70,24 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
               <p className="whitespace-pre-wrap text-sm leading-relaxed">
                 {c.complaintText ?? "No complaint text captured."}
               </p>
+
+              {translationOut && !translationOut.isAlreadyEnglish ? (
+                <div className="rounded-md border border-border bg-muted p-3">
+                  <div className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    English translation · {translationOut.detectedLanguage}
+                  </div>
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed">
+                    {translationOut.translated}
+                  </p>
+                </div>
+              ) : (
+                c.complaintText && (
+                  <div>
+                    <TranslateButton caseId={c.id} />
+                  </div>
+                )
+              )}
+
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4 text-sm sm:grid-cols-3">
                 <Meta label="Category" value={c.category} />
                 <Meta label="Subcategory" value={c.subcategory} />
@@ -100,6 +128,38 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
               <TriagePanel caseId={c.id} status={c.currentStatus} suggestions={triage} />
             </CardContent>
           </Card>
+
+          {scoreOut && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Response quality (AI)</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-2 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Overall</span>
+                  <span className="font-medium tabular-nums">
+                    {Math.round(scoreOut.overall * 100)}%
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Recommendation</span>
+                  <span className="font-medium capitalize">
+                    {scoreOut.recommendation.replace(/_/g, " ")}
+                  </span>
+                </div>
+                {scoreOut.issues.length > 0 && (
+                  <ul className="mt-1 list-inside list-disc text-muted-foreground">
+                    {scoreOut.issues.map((i, k) => (
+                      <li key={k}>{i}</li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Advisory only — accept &amp; close is your decision.
+                </p>
+              </CardContent>
+            </Card>
+          )}
 
           {sla && (
             <Card>

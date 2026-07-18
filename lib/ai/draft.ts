@@ -14,14 +14,18 @@ no preamble or commentary.`;
 export async function generateDraftBody(params: {
   template: LetterTemplate;
   vars: Record<string, string>;
+  policy?: { title: string; text: string } | null;
 }): Promise<{ body: string; aiUsed: boolean }> {
   const base = renderTemplate(params.template.body, params.vars);
+  const policyBlock = params.policy
+    ? `\n\nApplicable office policy — "${params.policy.title}":\n${params.policy.text}\nEnsure the letter is consistent with this policy (timelines, addressee, tone).`
+    : "";
 
   try {
     const { text } = await generateText({
       model: TRIAGE_MODEL,
       system: SYSTEM,
-      prompt: `Approved template (already filled with case data):\n\n${base}\n\nReturn a clean, correctly formatted final letter body. Do not add facts.`,
+      prompt: `Approved template (already filled with case data):\n\n${base}${policyBlock}\n\nReturn a clean, correctly formatted final letter body. Do not add facts beyond the data and policy given.`,
     });
     return { body: text.trim() || base, aiUsed: true };
   } catch (err) {

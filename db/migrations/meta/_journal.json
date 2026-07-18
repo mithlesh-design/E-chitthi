@@ -15,6 +15,13 @@
       "when": 1784382402417,
       "tag": "0001_square_king_cobra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784387811395,
+      "tag": "0002_outstanding_hawkeye",
+      "breakpoints": true
     }
   ]
 }

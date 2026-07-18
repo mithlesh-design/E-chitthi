@@ -55,6 +55,16 @@ export async function getCaseDetail(id: string) {
   return { case: caseRow, documents, latestExtraction: latestExtraction ?? null };
 }
 
+export async function getLatestInference(caseId: string, type: string) {
+  const [row] = await db
+    .select()
+    .from(aiInferences)
+    .where(and(eq(aiInferences.caseId, caseId), eq(aiInferences.type, type as never)))
+    .orderBy(desc(aiInferences.createdAt))
+    .limit(1);
+  return row ?? null;
+}
+
 export async function getOpenQueue(limit = 100) {
   return db
     .select()

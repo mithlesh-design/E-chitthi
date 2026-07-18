@@ -46,6 +46,9 @@ export default function IntakePage() {
             <Field label="Language" htmlFor="language">
               <Input id="language" name="language" placeholder="e.g. Hindi, English" />
             </Field>
+            <Field label="Voice note" htmlFor="voice" hint="Audio complaint (optional). Transcribed automatically.">
+              <Input id="voice" name="voice" type="file" accept="audio/*" className="pt-2" />
+            </Field>
           </CardContent>
         </Card>
 

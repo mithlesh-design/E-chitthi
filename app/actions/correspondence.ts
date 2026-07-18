@@ -19,6 +19,7 @@ import {
 import { getTemplate, renderTemplate } from "@/lib/templates";
 import { getLatestTriage } from "@/lib/queries";
 import { generateDraftBody } from "@/lib/ai/draft";
+import { policyFor } from "@/lib/policy";
 
 /* AI-assisted draft generation (returns text; nothing persisted until saved). */
 export async function draftWithAI(input: {
@@ -37,6 +38,7 @@ export async function draftWithAI(input: {
       district: grievanceCases.district,
       intake: grievanceCases.intakeDatetime,
       citizenId: grievanceCases.citizenId,
+      category: grievanceCases.category,
     })
     .from(grievanceCases)
     .where(eq(grievanceCases.id, input.caseId))
@@ -64,7 +66,8 @@ export async function draftWithAI(input: {
   };
 
   const subject = renderTemplate(template.subject, vars);
-  const { body } = await generateDraftBody({ template, vars });
+  const policy = policyFor(gc.category, gc.subject);
+  const { body } = await generateDraftBody({ template, vars, policy });
   return { subject, body };
 }
 
