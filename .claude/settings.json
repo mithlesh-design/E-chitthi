@@ -23,7 +23,10 @@
       "Bash(node -e \"console.log\\('ai', require\\('./node_modules/ai/package.json'\\).version\\)\")",
       "Bash(git commit -q -m 'M3: triage engine + timeline-centered case workbench *)",
       "Bash(git commit -q -m 'M4: drafting, approval chain, digital signature, dispatch + routing *)",
-      "Bash(git commit -q -m 'M5: department tracking, SLA engine, reminders + escalation *)"
+      "Bash(git commit -q -m 'M5: department tracking, SLA engine, reminders + escalation *)",
+      "Skill(dataviz)",
+      "Skill(dataviz:*)",
+      "Bash(git commit -q -m 'M6: citizen portal + analytics \\(completes Phase 2\\) *)"
     ]
   }
 }
