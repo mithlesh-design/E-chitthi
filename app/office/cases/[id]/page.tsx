@@ -15,6 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Timeline } from "@/components/timeline";
 import { TriagePanel } from "@/components/triage-panel";
 import { TranslateButton } from "@/components/translate-button";
+import { CaseDecision } from "@/components/case-decision";
+import { auth } from "@/auth";
+import { can, PERMISSIONS, type Role } from "@/lib/rbac";
 import { FileText, PenSquare } from "lucide-react";
 
 export default async function CaseWorkbench({ params }: { params: Promise<{ id: string }> }) {
@@ -32,6 +35,11 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
     getLatestInference(id, "translation"),
     getLatestInference(id, "response_score"),
   ]);
+  const session = await auth();
+  const role = session?.user?.role as Role | undefined;
+  const canClose = can(role, PERMISSIONS.CASE_CLOSE);
+  const canReopen = can(role, PERMISSIONS.CASE_TRIAGE);
+
   const original = documents.find((d) => d.kind === "original");
   const translationOut = translation?.output as
     | { translated: string; detectedLanguage: string; isAlreadyEnglish: boolean }
@@ -126,6 +134,20 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
             </CardHeader>
             <CardContent>
               <TriagePanel caseId={c.id} status={c.currentStatus} suggestions={triage} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Case decision</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CaseDecision
+                caseId={c.id}
+                status={c.currentStatus}
+                canClose={canClose}
+                canReopen={canReopen}
+              />
             </CardContent>
           </Card>
 

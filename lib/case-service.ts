@@ -61,21 +61,35 @@ export async function createIntakeCase(input: IntakeInput, actorUserId?: string)
     citizenId = row.id;
   }
 
-  const [created] = await db
-    .insert(grievanceCases)
-    .values({
-      referenceNumber,
-      citizenId,
-      sourceChannel: input.sourceChannel,
-      intakeDatetime: input.intakeDatetime ?? now,
-      receivedOffice: input.receivedOffice,
-      title: input.title,
-      complaintText: input.complaintText,
-      language: input.language,
-      district: input.district ?? c?.district,
-      currentStatus: "received",
-    })
-    .returning();
+  // Retry on the reference_number unique constraint: concurrent intakes can
+  // compute the same count-based sequence; the DB constraint is the real guard.
+  let created: typeof grievanceCases.$inferSelect | undefined;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const reference = attempt === 0 ? referenceNumber : await nextReferenceNumber(now.getFullYear());
+    try {
+      [created] = await db
+        .insert(grievanceCases)
+        .values({
+          referenceNumber: reference,
+          citizenId,
+          sourceChannel: input.sourceChannel,
+          intakeDatetime: input.intakeDatetime ?? now,
+          receivedOffice: input.receivedOffice,
+          title: input.title,
+          complaintText: input.complaintText,
+          language: input.language,
+          district: input.district ?? c?.district,
+          currentStatus: "received",
+        })
+        .returning();
+      break;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isDuplicate = /duplicate key|unique constraint|23505/i.test(msg);
+      if (!isDuplicate || attempt === 4) throw err;
+    }
+  }
+  if (!created) throw new Error("Failed to allocate a grievance reference number");
 
   await db.insert(caseStatusHistory).values({
     caseId: created.id,
@@ -92,7 +106,7 @@ export async function createIntakeCase(input: IntakeInput, actorUserId?: string)
     action: "intake.create",
     actorType: "human",
     actorUserId: actorUserId ?? null,
-    after: { referenceNumber, sourceChannel: input.sourceChannel },
+    after: { referenceNumber: created.referenceNumber, sourceChannel: input.sourceChannel },
   });
 
   return created;

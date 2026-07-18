@@ -5,8 +5,10 @@ import { processSlaBreaches } from "@/lib/sla";
    breached, fires reminders, and applies escalation. Protected by CRON_SECRET
    so it cannot be triggered by the public. */
 export async function GET(request: Request) {
+  // Fail closed: no secret configured means no one can trigger this.
+  const secret = process.env.CRON_SECRET;
   const auth = request.headers.get("authorization");
-  if (process.env.CRON_SECRET && auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!secret || auth !== `Bearer ${secret}`) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 

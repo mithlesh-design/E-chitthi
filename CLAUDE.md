@@ -53,3 +53,13 @@ layer is weak, the product fails regardless of AI quality.
 - No explanatory comments unless the WHY is non-obvious.
 - Prefer editing existing files over creating new ones.
 - All AI inferences persisted with `{confidence, model_version, timestamp, human_override}`.
+
+## Known limitations (prototype)
+- **neon-http has no transactions.** Multi-step mutations (dispatch/route, batch-forward,
+  postResponse, intake) run as sequential HTTP statements — a mid-sequence failure can leave a
+  case partially updated. For production, switch `db/client.ts` to `drizzle-orm/neon-serverless`
+  (Pool) and wrap these in `db.transaction`. Reference-number allocation retries on the unique
+  constraint to tolerate the intake race.
+- OCR and voice transcription are deterministic stubs — swap for real providers (`lib/ocr.ts`,
+  `lib/ai/transcribe.ts`).
+- Citizen lookup is by grievance ID (mobile+OTP is stubbed — needs an SMS gateway).
