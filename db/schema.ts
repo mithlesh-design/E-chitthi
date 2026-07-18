@@ -124,8 +124,8 @@ export const roles = pgTable("roles", {
   name: varchar("name", { length: 80 }).notNull().unique(),
   description: text("description"),
   permissions: jsonb("permissions").$type<string[]>().notNull().default([]),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const departments = pgTable(
@@ -140,8 +140,8 @@ export const departments = pgTable(
     contactEmail: varchar("contact_email", { length: 200 }),
     portalEnabled: boolean("portal_enabled").notNull().default(false),
     active: boolean("active").notNull().default(true),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ districtIdx: index("dept_district_idx").on(t.district) })
 );
@@ -158,9 +158,9 @@ export const users = pgTable(
     roleId: uuid("role_id").references(() => roles.id),
     departmentId: uuid("department_id").references(() => departments.id),
     active: boolean("active").notNull().default(true),
-    lastLoginAt: timestamp("last_login_at"),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ deptIdx: index("users_dept_idx").on(t.departmentId) })
 );
@@ -176,8 +176,8 @@ export const citizens = pgTable(
     district: varchar("district", { length: 120 }),
     state: varchar("state", { length: 120 }),
     vulnerabilityFlags: jsonb("vulnerability_flags").$type<string[]>().default([]),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ mobileIdx: index("citizens_mobile_idx").on(t.mobile) })
 );
@@ -192,7 +192,7 @@ export const caseGroups = pgTable("case_groups", {
   departmentId: uuid("department_id").references(() => departments.id),
   commonLetterId: uuid("common_letter_id"),
   createdBy: uuid("created_by").references(() => users.id),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const grievanceCases = pgTable(
@@ -202,7 +202,7 @@ export const grievanceCases = pgTable(
     referenceNumber: varchar("reference_number", { length: 40 }).notNull().unique(),
     citizenId: uuid("citizen_id").references(() => citizens.id),
     sourceChannel: sourceChannelEnum("source_channel").notNull(),
-    intakeDatetime: timestamp("intake_datetime").notNull(),
+    intakeDatetime: timestamp("intake_datetime", { withTimezone: true }).notNull(),
     receivedOffice: varchar("received_office", { length: 160 }),
     title: varchar("title", { length: 300 }),
     complaintText: text("complaint_text"),
@@ -221,9 +221,9 @@ export const grievanceCases = pgTable(
     closureReason: closureReasonEnum("closure_reason"),
     closureNote: text("closure_note"),
     closedBy: uuid("closed_by").references(() => users.id),
-    closedAt: timestamp("closed_at"),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
     statusIdx: index("cases_status_idx").on(t.currentStatus),
@@ -250,7 +250,7 @@ export const caseDocuments = pgTable(
     languageDetected: varchar("language_detected", { length: 40 }),
     version: integer("version").notNull().default(1),
     uploadedBy: uuid("uploaded_by").references(() => users.id),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ caseIdx: index("docs_case_idx").on(t.caseId) })
 );
@@ -265,8 +265,8 @@ export const templates = pgTable("templates", {
   version: integer("version").notNull().default(1),
   active: boolean("active").notNull().default(true),
   createdBy: uuid("created_by").references(() => users.id),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const caseCommunications = pgTable(
@@ -288,10 +288,10 @@ export const caseCommunications = pgTable(
     createdBy: uuid("created_by").references(() => users.id),
     approvedBy: uuid("approved_by").references(() => users.id),
     signedBy: uuid("signed_by").references(() => users.id),
-    dispatchedAt: timestamp("dispatched_at"),
+    dispatchedAt: timestamp("dispatched_at", { withTimezone: true }),
     deliveryAck: jsonb("delivery_ack").$type<Record<string, unknown>>(),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ caseIdx: index("comms_case_idx").on(t.caseId) })
 );
@@ -308,7 +308,7 @@ export const caseStatusHistory = pgTable(
     actorType: actorTypeEnum("actor_type").notNull().default("human"),
     changedBy: uuid("changed_by").references(() => users.id),
     note: text("note"),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ caseIdx: index("status_hist_case_idx").on(t.caseId) })
 );
@@ -325,8 +325,8 @@ export const caseAssignments = pgTable(
     roleContext: varchar("role_context", { length: 80 }),
     isPrimary: boolean("is_primary").notNull().default(false),
     assignedBy: uuid("assigned_by").references(() => users.id),
-    assignedAt: timestamp("assigned_at").notNull().defaultNow(),
-    unassignedAt: timestamp("unassigned_at"),
+    assignedAt: timestamp("assigned_at", { withTimezone: true }).notNull().defaultNow(),
+    unassignedAt: timestamp("unassigned_at", { withTimezone: true }),
   },
   (t) => ({ caseIdx: index("assign_case_idx").on(t.caseId) })
 );
@@ -343,7 +343,7 @@ export const caseActions = pgTable(
     note: text("note"),
     actorType: actorTypeEnum("actor_type").notNull().default("human"),
     performedBy: uuid("performed_by").references(() => users.id),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ caseIdx: index("actions_case_idx").on(t.caseId) })
 );
@@ -362,7 +362,7 @@ export const caseResponses = pgTable(
     submittedBy: uuid("submitted_by").references(() => users.id),
     accepted: boolean("accepted"),
     acceptedBy: uuid("accepted_by").references(() => users.id),
-    submittedAt: timestamp("submitted_at").notNull().defaultNow(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ caseIdx: index("responses_case_idx").on(t.caseId) })
 );
@@ -376,8 +376,8 @@ export const slaConfigs = pgTable("sla_configs", {
   durationHours: integer("duration_hours").notNull(),
   pauseRules: jsonb("pause_rules").$type<Record<string, unknown>>(),
   active: boolean("active").notNull().default(true),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const escalationRules = pgTable("escalation_rules", {
@@ -399,12 +399,12 @@ export const caseSlaTimers = pgTable(
       .notNull()
       .references(() => grievanceCases.id),
     slaConfigId: uuid("sla_config_id").references(() => slaConfigs.id),
-    startedAt: timestamp("started_at").notNull().defaultNow(),
-    pausedAt: timestamp("paused_at"),
-    resumedAt: timestamp("resumed_at"),
-    dueAt: timestamp("due_at").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    pausedAt: timestamp("paused_at", { withTimezone: true }),
+    resumedAt: timestamp("resumed_at", { withTimezone: true }),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
     breached: boolean("breached").notNull().default(false),
-    breachedAt: timestamp("breached_at"),
+    breachedAt: timestamp("breached_at", { withTimezone: true }),
   },
   (t) => ({
     caseIdx: index("sla_timers_case_idx").on(t.caseId),
@@ -424,8 +424,8 @@ export const notifications = pgTable("notifications", {
   subject: varchar("subject", { length: 300 }),
   body: text("body"),
   status: notificationStatusEnum("status").notNull().default("queued"),
-  sentAt: timestamp("sent_at"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 // Immutable. Application layer must never UPDATE or DELETE rows here.
@@ -442,7 +442,7 @@ export const auditEvents = pgTable(
     before: jsonb("before").$type<Record<string, unknown>>(),
     after: jsonb("after").$type<Record<string, unknown>>(),
     ip: varchar("ip", { length: 64 }),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
     caseIdx: index("audit_case_idx").on(t.caseId),
@@ -465,7 +465,7 @@ export const aiInferences = pgTable(
     humanOverride: jsonb("human_override").$type<Record<string, unknown>>(),
     overriddenBy: uuid("overridden_by").references(() => users.id),
     version: integer("version").notNull().default(1),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({ caseIdx: index("ai_case_idx").on(t.caseId) })
 );

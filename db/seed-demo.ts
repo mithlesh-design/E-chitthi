@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { count, eq, like } from "drizzle-orm";
 import { db } from "./client";
 import {

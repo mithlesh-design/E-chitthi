@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { hash } from "bcryptjs";
 import { db } from "./client";
 import { roles, users, departments, slaConfigs, escalationRules } from "./schema";
