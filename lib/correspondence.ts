@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "@/db/client";
+import { db, type Executor } from "@/db/client";
 import {
   caseCommunications,
   grievanceCases,
@@ -28,8 +28,8 @@ function isNext(from: ApprovalState, to: ApprovalState): boolean {
   return ORDER.indexOf(to) === ORDER.indexOf(from) + 1;
 }
 
-async function loadComm(id: string) {
-  const [c] = await db.select().from(caseCommunications).where(eq(caseCommunications.id, id)).limit(1);
+async function loadComm(id: string, exec: Executor = db) {
+  const [c] = await exec.select().from(caseCommunications).where(eq(caseCommunications.id, id)).limit(1);
   return c ?? null;
 }
 
@@ -71,26 +71,30 @@ async function advance(
   to: ApprovalState,
   actorId: string,
   action: string,
-  set: Partial<typeof caseCommunications.$inferInsert> = {}
+  set: Partial<typeof caseCommunications.$inferInsert> = {},
+  exec: Executor = db
 ) {
-  const c = await loadComm(id);
+  const c = await loadComm(id, exec);
   if (!c) throw new Error("Communication not found");
   if (to !== "rejected" && !isNext(c.approvalState, to)) {
     throw new Error(`Cannot move ${c.approvalState} → ${to}`);
   }
-  await db
+  await exec
     .update(caseCommunications)
     .set({ approvalState: to, updatedAt: new Date(), ...set })
     .where(eq(caseCommunications.id, id));
-  await recordAudit({
-    entityType: "case_communication",
-    entityId: id,
-    caseId: c.caseId,
-    action,
-    actorUserId: actorId,
-    before: { approvalState: c.approvalState },
-    after: { approvalState: to },
-  });
+  await recordAudit(
+    {
+      entityType: "case_communication",
+      entityId: id,
+      caseId: c.caseId,
+      action,
+      actorUserId: actorId,
+      before: { approvalState: c.approvalState },
+      after: { approvalState: to },
+    },
+    exec
+  );
   return c;
 }
 
@@ -110,60 +114,69 @@ export const rejectDraft = (id: string, actorId: string) =>
    the case (under_review → forwarded), assigns the department as primary owner,
    and notifies the citizen of the milestone. */
 export async function dispatchDraft(id: string, actorId: string, channel: "official_email" | "dept_portal" | "api" | "eoffice" | "hard_copy") {
-  const c = await advance(id, "dispatched", actorId, "dispatch.send", {
-    dispatchedAt: new Date(),
-    channel,
-  });
+  return db.transaction(async (tx) => {
+    const c = await advance(
+      id,
+      "dispatched",
+      actorId,
+      "dispatch.send",
+      { dispatchedAt: new Date(), channel },
+      tx
+    );
 
-  if (c.type === "forwarding_letter" && c.targetDepartmentId) {
-    const [gc] = await db
-      .select({
-        status: grievanceCases.currentStatus,
-        citizenId: grievanceCases.citizenId,
-        ref: grievanceCases.referenceNumber,
-        priority: grievanceCases.priority,
-      })
-      .from(grievanceCases)
-      .where(eq(grievanceCases.id, c.caseId))
-      .limit(1);
-
-    if (gc && canTransition(gc.status, "forwarded")) {
-      await db
-        .update(grievanceCases)
-        .set({
-          currentStatus: "forwarded",
-          currentDepartmentId: c.targetDepartmentId,
-          updatedAt: new Date(),
+    if (c.type === "forwarding_letter" && c.targetDepartmentId) {
+      const [gc] = await tx
+        .select({
+          status: grievanceCases.currentStatus,
+          citizenId: grievanceCases.citizenId,
+          ref: grievanceCases.referenceNumber,
+          priority: grievanceCases.priority,
         })
-        .where(eq(grievanceCases.id, c.caseId));
+        .from(grievanceCases)
+        .where(eq(grievanceCases.id, c.caseId))
+        .limit(1);
 
-      await db.insert(caseStatusHistory).values({
-        caseId: c.caseId,
-        fromStatus: gc.status,
-        toStatus: "forwarded",
-        actorType: "human",
-        changedBy: actorId,
-        note: "Forwarded to department on dispatch",
-      });
+      if (gc && canTransition(gc.status, "forwarded")) {
+        await tx
+          .update(grievanceCases)
+          .set({
+            currentStatus: "forwarded",
+            currentDepartmentId: c.targetDepartmentId,
+            updatedAt: new Date(),
+          })
+          .where(eq(grievanceCases.id, c.caseId));
 
-      await db.insert(caseAssignments).values({
-        caseId: c.caseId,
-        assigneeDepartmentId: c.targetDepartmentId,
-        roleContext: "receiving_department",
-        isPrimary: true,
-        assignedBy: actorId,
-      });
+        await tx.insert(caseStatusHistory).values({
+          caseId: c.caseId,
+          fromStatus: gc.status,
+          toStatus: "forwarded",
+          actorType: "human",
+          changedBy: actorId,
+          note: "Forwarded to department on dispatch",
+        });
 
-      await startSlaTimer(c.caseId, c.targetDepartmentId, gc.priority);
+        await tx.insert(caseAssignments).values({
+          caseId: c.caseId,
+          assigneeDepartmentId: c.targetDepartmentId,
+          roleContext: "receiving_department",
+          isPrimary: true,
+          assignedBy: actorId,
+        });
 
-      await notifyCitizen({
-        caseId: c.caseId,
-        citizenId: gc.citizenId,
-        subject: `Update on grievance ${gc.ref}`,
-        body: `Your grievance has been forwarded to the concerned department. Current status: ${CITIZEN_MILESTONE.forwarded}.`,
-      });
+        await startSlaTimer(c.caseId, c.targetDepartmentId, gc.priority, tx);
+
+        await notifyCitizen(
+          {
+            caseId: c.caseId,
+            citizenId: gc.citizenId,
+            subject: `Update on grievance ${gc.ref}`,
+            body: `Your grievance has been forwarded to the concerned department. Current status: ${CITIZEN_MILESTONE.forwarded}.`,
+          },
+          tx
+        );
+      }
     }
-  }
 
-  return c;
+    return c;
+  });
 }

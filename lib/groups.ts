@@ -82,85 +82,95 @@ export async function batchForward(params: {
   channel: "official_email" | "dept_portal" | "api" | "eoffice" | "hard_copy";
   actorId: string;
 }) {
-  const members = await db
-    .select({
-      id: grievanceCases.id,
-      status: grievanceCases.currentStatus,
-      citizenId: grievanceCases.citizenId,
-      ref: grievanceCases.referenceNumber,
-      priority: grievanceCases.priority,
-    })
-    .from(grievanceCases)
-    .where(
-      and(
-        eq(grievanceCases.groupId, params.groupId),
-        inArray(grievanceCases.currentStatus, ["registered", "under_review"])
-      )
+  return db.transaction(async (tx) => {
+    const members = await tx
+      .select({
+        id: grievanceCases.id,
+        status: grievanceCases.currentStatus,
+        citizenId: grievanceCases.citizenId,
+        ref: grievanceCases.referenceNumber,
+        priority: grievanceCases.priority,
+      })
+      .from(grievanceCases)
+      .where(
+        and(
+          eq(grievanceCases.groupId, params.groupId),
+          inArray(grievanceCases.currentStatus, ["registered", "under_review"])
+        )
+      );
+
+    let firstCommId: string | null = null;
+    let forwarded = 0;
+    const now = new Date();
+
+    for (const m of members) {
+      if (!canTransition(m.status, "forwarded")) continue;
+
+      const [comm] = await tx
+        .insert(caseCommunications)
+        .values({
+          caseId: m.id,
+          type: "common_covering_letter",
+          direction: "outbound",
+          channel: params.channel,
+          targetDepartmentId: params.targetDepartmentId,
+          subject: params.subject,
+          body: params.body,
+          approvalState: "dispatched",
+          createdBy: params.actorId,
+          signedBy: params.actorId,
+          dispatchedAt: now,
+        })
+        .returning({ id: caseCommunications.id });
+      firstCommId ??= comm.id;
+      forwarded += 1;
+
+      await tx
+        .update(grievanceCases)
+        .set({ currentStatus: "forwarded", currentDepartmentId: params.targetDepartmentId, updatedAt: now })
+        .where(eq(grievanceCases.id, m.id));
+      await tx.insert(caseStatusHistory).values({
+        caseId: m.id,
+        fromStatus: m.status,
+        toStatus: "forwarded",
+        actorType: "human",
+        changedBy: params.actorId,
+        note: "Batch-forwarded via common covering letter",
+      });
+      await tx.insert(caseAssignments).values({
+        caseId: m.id,
+        assigneeDepartmentId: params.targetDepartmentId,
+        roleContext: "receiving_department",
+        isPrimary: true,
+        assignedBy: params.actorId,
+      });
+      await startSlaTimer(m.id, params.targetDepartmentId, m.priority, tx);
+      await notifyCitizen(
+        {
+          caseId: m.id,
+          citizenId: m.citizenId,
+          subject: `Update on grievance ${m.ref}`,
+          body: "Your grievance has been forwarded to the concerned department as part of a grouped action.",
+        },
+        tx
+      );
+    }
+
+    if (firstCommId) {
+      await tx.update(caseGroups).set({ commonLetterId: firstCommId }).where(eq(caseGroups.id, params.groupId));
+    }
+
+    await recordAudit(
+      {
+        entityType: "case_group",
+        entityId: params.groupId,
+        action: "group.batch_forward",
+        actorUserId: params.actorId,
+        after: { department: params.targetDepartmentId, forwarded },
+      },
+      tx
     );
 
-  let firstCommId: string | null = null;
-  const now = new Date();
-
-  for (const m of members) {
-    if (!canTransition(m.status, "forwarded")) continue;
-
-    const [comm] = await db
-      .insert(caseCommunications)
-      .values({
-        caseId: m.id,
-        type: "common_covering_letter",
-        direction: "outbound",
-        channel: params.channel,
-        targetDepartmentId: params.targetDepartmentId,
-        subject: params.subject,
-        body: params.body,
-        approvalState: "dispatched",
-        createdBy: params.actorId,
-        signedBy: params.actorId,
-        dispatchedAt: now,
-      })
-      .returning({ id: caseCommunications.id });
-    firstCommId ??= comm.id;
-
-    await db
-      .update(grievanceCases)
-      .set({ currentStatus: "forwarded", currentDepartmentId: params.targetDepartmentId, updatedAt: now })
-      .where(eq(grievanceCases.id, m.id));
-    await db.insert(caseStatusHistory).values({
-      caseId: m.id,
-      fromStatus: m.status,
-      toStatus: "forwarded",
-      actorType: "human",
-      changedBy: params.actorId,
-      note: "Batch-forwarded via common covering letter",
-    });
-    await db.insert(caseAssignments).values({
-      caseId: m.id,
-      assigneeDepartmentId: params.targetDepartmentId,
-      roleContext: "receiving_department",
-      isPrimary: true,
-      assignedBy: params.actorId,
-    });
-    await startSlaTimer(m.id, params.targetDepartmentId, m.priority);
-    await notifyCitizen({
-      caseId: m.id,
-      citizenId: m.citizenId,
-      subject: `Update on grievance ${m.ref}`,
-      body: "Your grievance has been forwarded to the concerned department as part of a grouped action.",
-    });
-  }
-
-  if (firstCommId) {
-    await db.update(caseGroups).set({ commonLetterId: firstCommId }).where(eq(caseGroups.id, params.groupId));
-  }
-
-  await recordAudit({
-    entityType: "case_group",
-    entityId: params.groupId,
-    action: "group.batch_forward",
-    actorUserId: params.actorId,
-    after: { department: params.targetDepartmentId, forwarded: members.length },
+    return { forwarded };
   });
-
-  return { forwarded: members.length };
 }

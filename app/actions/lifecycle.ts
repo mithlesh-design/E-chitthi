@@ -47,38 +47,46 @@ export async function closeCase(_prev: LifecycleState, formData: FormData): Prom
     return { error: `A case in status "${c.status}" cannot be closed here.` };
   }
 
-  await db
-    .update(grievanceCases)
-    .set({
-      currentStatus: "closed",
-      closureReason: d.reason,
-      closureNote: d.note,
-      closedBy: actor.id,
-      closedAt: new Date(),
-      updatedAt: new Date(),
-    })
-    .where(eq(grievanceCases.id, d.caseId));
-  await db.insert(caseStatusHistory).values({
-    caseId: d.caseId,
-    fromStatus: c.status,
-    toStatus: "closed",
-    actorType: "human",
-    changedBy: actor.id,
-    note: `Closed: ${d.reason.replace(/_/g, " ")} — ${d.note}`,
-  });
-  await notifyCitizen({
-    caseId: d.caseId,
-    citizenId: c.citizenId,
-    subject: `Grievance ${c.ref} — closed`,
-    body: "Your grievance has been closed. If you are not satisfied, you may request a reopening.",
-  });
-  await recordAudit({
-    entityType: "grievance_case",
-    entityId: d.caseId,
-    caseId: d.caseId,
-    action: "case.close",
-    actorUserId: actor.id,
-    after: { reason: d.reason },
+  await db.transaction(async (tx) => {
+    await tx
+      .update(grievanceCases)
+      .set({
+        currentStatus: "closed",
+        closureReason: d.reason,
+        closureNote: d.note,
+        closedBy: actor.id,
+        closedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(grievanceCases.id, d.caseId));
+    await tx.insert(caseStatusHistory).values({
+      caseId: d.caseId,
+      fromStatus: c.status,
+      toStatus: "closed",
+      actorType: "human",
+      changedBy: actor.id,
+      note: `Closed: ${d.reason.replace(/_/g, " ")} — ${d.note}`,
+    });
+    await notifyCitizen(
+      {
+        caseId: d.caseId,
+        citizenId: c.citizenId,
+        subject: `Grievance ${c.ref} — closed`,
+        body: "Your grievance has been closed. If you are not satisfied, you may request a reopening.",
+      },
+      tx
+    );
+    await recordAudit(
+      {
+        entityType: "grievance_case",
+        entityId: d.caseId,
+        caseId: d.caseId,
+        action: "case.close",
+        actorUserId: actor.id,
+        after: { reason: d.reason },
+      },
+      tx
+    );
   });
 
   revalidatePath(`/office/cases/${d.caseId}`);

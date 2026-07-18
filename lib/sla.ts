@@ -1,5 +1,5 @@
 import { and, asc, eq, lt } from "drizzle-orm";
-import { db } from "@/db/client";
+import { db, type Executor } from "@/db/client";
 import {
   slaConfigs,
   caseSlaTimers,
@@ -18,9 +18,10 @@ export const DEFAULT_SLA_HOURS = 168; // 7 days when no config matches
    dept+priority > dept-only > priority-only > global default. */
 export async function resolveSlaHours(
   departmentId: string | null,
-  priority: Priority
+  priority: Priority,
+  exec: Executor = db
 ): Promise<{ hours: number; configId: string | null }> {
-  const rows = await db.select().from(slaConfigs).where(eq(slaConfigs.active, true));
+  const rows = await exec.select().from(slaConfigs).where(eq(slaConfigs.active, true));
 
   const score = (r: (typeof rows)[number]) =>
     (r.departmentId === departmentId ? 2 : r.departmentId === null ? 0 : -1) +
@@ -36,24 +37,32 @@ export async function resolveSlaHours(
 }
 
 /* Starts (or restarts) the SLA countdown for a case when it is forwarded. */
-export async function startSlaTimer(caseId: string, departmentId: string | null, priority: Priority) {
-  const { hours, configId } = await resolveSlaHours(departmentId, priority);
+export async function startSlaTimer(
+  caseId: string,
+  departmentId: string | null,
+  priority: Priority,
+  exec: Executor = db
+) {
+  const { hours, configId } = await resolveSlaHours(departmentId, priority, exec);
   const now = new Date();
   const dueAt = new Date(now.getTime() + hours * 3600_000);
 
-  const [timer] = await db
+  const [timer] = await exec
     .insert(caseSlaTimers)
     .values({ caseId, slaConfigId: configId, startedAt: now, dueAt })
     .returning({ id: caseSlaTimers.id });
 
-  await recordAudit({
-    entityType: "case_sla_timer",
-    entityId: timer.id,
-    caseId,
-    action: "sla.start",
-    actorType: "system",
-    after: { dueAt: dueAt.toISOString(), hours },
-  });
+  await recordAudit(
+    {
+      entityType: "case_sla_timer",
+      entityId: timer.id,
+      caseId,
+      action: "sla.start",
+      actorType: "system",
+      after: { dueAt: dueAt.toISOString(), hours },
+    },
+    exec
+  );
   return timer;
 }
 

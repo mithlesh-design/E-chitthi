@@ -30,7 +30,9 @@
       "Bash(git commit -q -m 'Phase 3: clustering, case groups, smart batch forwarding, staff search *)",
       "Bash(git commit -q -m 'Add demo-data seed + provision/verify guide *)",
       "Bash(git commit -q -m 'Phase 3 complete: response scoring, multilingual, policy-aware drafting, voice *)",
-      "Bash(git commit -q -m 'Fix first-run bugs from review: auth id, cron, ref race, lifecycle *)"
+      "Bash(git commit -q -m 'Fix first-run bugs from review: auth id, cron, ref race, lifecycle *)",
+      "Bash(npm uninstall *)",
+      "Bash(git commit -q -m 'Switch to node-postgres driver + real transactions \\(fixes #3\\) *)"
     ]
   }
 }

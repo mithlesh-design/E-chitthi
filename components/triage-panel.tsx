@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { beginReview, runTriage, applyTriageSuggestions } from "@/app/actions/triage";
 import { Button } from "@/components/ui/button";
-import { LOW_CONFIDENCE_THRESHOLD } from "@/lib/ocr";
+import { LOW_CONFIDENCE_THRESHOLD } from "@/lib/constants";
 import type { TriageSuggestions } from "@/lib/queries";
 import type { CaseStatus } from "@/lib/case-status";
 import { AlertTriangle, Sparkles, PlayCircle, Check } from "lucide-react";

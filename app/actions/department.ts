@@ -123,49 +123,62 @@ export async function postResponse(_prev: ResponseState, formData: FormData): Pr
     documentId = doc.id;
   }
 
-  await db.insert(caseResponses).values({
-    caseId: d.caseId,
-    departmentId: actor.departmentId ?? null,
-    responseType: d.responseType,
-    actionTaken: d.actionTaken,
-    documentId,
-    submittedBy: actor.id,
+  const isFinal = d.responseType === "final" && canTransition(gc.status, "action_received");
+
+  await db.transaction(async (tx) => {
+    await tx.insert(caseResponses).values({
+      caseId: d.caseId,
+      departmentId: actor.departmentId ?? null,
+      responseType: d.responseType,
+      actionTaken: d.actionTaken,
+      documentId,
+      submittedBy: actor.id,
+    });
+
+    if (isFinal) {
+      await tx
+        .update(grievanceCases)
+        .set({ currentStatus: "action_received", updatedAt: new Date() })
+        .where(eq(grievanceCases.id, d.caseId));
+      await tx.insert(caseStatusHistory).values({
+        caseId: d.caseId,
+        fromStatus: gc.status,
+        toStatus: "action_received",
+        actorType: "human",
+        changedBy: actor.id,
+        note: "Final action taken reported",
+      });
+      await notifyCitizen(
+        {
+          caseId: d.caseId,
+          citizenId: gc.citizenId,
+          subject: `Grievance ${gc.ref} — action received`,
+          body: "The concerned department has reported the action taken on your grievance.",
+        },
+        tx
+      );
+    }
+
+    await recordAudit(
+      {
+        entityType: "case_response",
+        caseId: d.caseId,
+        action: isFinal ? "dept.final_response" : "dept.interim_response",
+        actorUserId: actor.id,
+        after: { responseType: d.responseType },
+      },
+      tx
+    );
   });
 
-  if (d.responseType === "final" && canTransition(gc.status, "action_received")) {
-    await db
-      .update(grievanceCases)
-      .set({ currentStatus: "action_received", updatedAt: new Date() })
-      .where(eq(grievanceCases.id, d.caseId));
-    await db.insert(caseStatusHistory).values({
-      caseId: d.caseId,
-      fromStatus: gc.status,
-      toStatus: "action_received",
-      actorType: "human",
-      changedBy: actor.id,
-      note: "Final action taken reported",
-    });
-    await notifyCitizen({
-      caseId: d.caseId,
-      citizenId: gc.citizenId,
-      subject: `Grievance ${gc.ref} — action received`,
-      body: "The concerned department has reported the action taken on your grievance.",
-    });
-    // advisory AI scoring for the officer's accept/close decision (best-effort)
+  // advisory AI scoring runs outside the transaction (external API call)
+  if (isFinal) {
     await scoreAndStoreResponse({
       caseId: d.caseId,
       complaintText: gc.complaintText,
       actionTaken: d.actionTaken,
     });
   }
-
-  await recordAudit({
-    entityType: "case_response",
-    caseId: d.caseId,
-    action: d.responseType === "final" ? "dept.final_response" : "dept.interim_response",
-    actorUserId: actor.id,
-    after: { responseType: d.responseType },
-  });
 
   revalidatePath(`/dept/cases/${d.caseId}`);
   revalidatePath(`/office/cases/${d.caseId}`);

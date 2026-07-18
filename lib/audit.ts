@@ -1,4 +1,4 @@
-import { db } from "@/db/client";
+import { db, type Executor } from "@/db/client";
 import { auditEvents } from "@/db/schema";
 import { auth } from "@/auth";
 
@@ -20,7 +20,7 @@ export type AuditInput = {
   ip?: string | null;
 };
 
-export async function recordAudit(input: AuditInput): Promise<void> {
+export async function recordAudit(input: AuditInput, exec: Executor = db): Promise<void> {
   let actorUserId = input.actorUserId ?? null;
   const actorType: ActorType = input.actorType ?? "human";
 
@@ -29,7 +29,7 @@ export async function recordAudit(input: AuditInput): Promise<void> {
     actorUserId = session?.user?.id ?? null;
   }
 
-  await db.insert(auditEvents).values({
+  await exec.insert(auditEvents).values({
     entityType: input.entityType,
     entityId: input.entityId ?? null,
     action: input.action,

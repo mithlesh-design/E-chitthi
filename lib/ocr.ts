@@ -2,13 +2,14 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { caseDocuments, aiInferences } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
+import { LOW_CONFIDENCE_THRESHOLD } from "@/lib/constants";
 
 /* OCR + extraction stub. In production this calls a cloud/on-prem OCR + an LLM
    extraction pass. Here it produces a deterministic placeholder so the pipeline,
    confidence handling, and manual-verification flagging are exercisable without
    external services. Swap `runExtraction` for the real provider in Phase 1. */
 
-export const LOW_CONFIDENCE_THRESHOLD = 0.75;
+export { LOW_CONFIDENCE_THRESHOLD };
 
 export type ExtractedFields = {
   title?: string;

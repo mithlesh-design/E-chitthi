@@ -1,4 +1,4 @@
-import { db } from "@/db/client";
+import { db, type Executor } from "@/db/client";
 import { notifications } from "@/db/schema";
 import { recordAudit } from "@/lib/audit";
 
@@ -8,14 +8,17 @@ import { recordAudit } from "@/lib/audit";
 
 type Channel = "email" | "sms" | "in_app";
 
-export async function notifyCitizen(params: {
-  caseId: string;
-  citizenId?: string | null;
-  channel?: Channel;
-  subject: string;
-  body: string;
-}) {
-  const [row] = await db
+export async function notifyCitizen(
+  params: {
+    caseId: string;
+    citizenId?: string | null;
+    channel?: Channel;
+    subject: string;
+    body: string;
+  },
+  exec: Executor = db
+) {
+  const [row] = await exec
     .insert(notifications)
     .values({
       caseId: params.caseId,
@@ -27,14 +30,17 @@ export async function notifyCitizen(params: {
     })
     .returning({ id: notifications.id });
 
-  await recordAudit({
-    entityType: "notification",
-    entityId: row.id,
-    caseId: params.caseId,
-    action: "notification.queue",
-    actorType: "system",
-    after: { subject: params.subject },
-  });
+  await recordAudit(
+    {
+      entityType: "notification",
+      entityId: row.id,
+      caseId: params.caseId,
+      action: "notification.queue",
+      actorType: "system",
+      after: { subject: params.subject },
+    },
+    exec
+  );
 
   return row;
 }

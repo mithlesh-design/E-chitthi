@@ -7,8 +7,12 @@ and walk the full grievance loop.
 ## 1. Provision (needs your Vercel auth)
 
 ```bash
-# Postgres — Vercel dashboard → Storage → create a Neon database, then:
-echo 'DATABASE_URL="<neon-connection-string>"' > .env.local
+# Postgres — any provider works (Neon, Supabase, RDS, or local Docker).
+# Vercel dashboard → Storage → create a database, then:
+echo 'DATABASE_URL="<postgres-connection-string>"' > .env.local
+# Local Docker alternative:
+#   docker run -d --name echitthi-pg -e POSTGRES_PASSWORD=pg -p 5432:5432 postgres:16
+#   DATABASE_URL="postgresql://postgres:pg@localhost:5432/postgres"
 
 # Auth secret
 npx auth secret            # appends AUTH_SECRET to .env.local

@@ -25,7 +25,7 @@ layer is weak, the product fails regardless of AI quality.
 
 ## Stack (prototype/demo posture — designed for on-prem later)
 - **Framework:** Next.js (App Router) — UI + Route Handlers/Server Actions. TypeScript, no `any`.
-- **DB:** PostgreSQL via Vercel Marketplace (Neon). **Drizzle ORM (locked)** — see `db/schema.ts`.
+- **DB:** any PostgreSQL (Neon, Supabase, RDS, local). **Drizzle ORM + node-postgres (`pg`)** — supports transactions. See `db/schema.ts`, `db/client.ts`.
 - **Object storage:** Vercel Blob (scans, attachments, signed letters).
 - **Auth:** Role-based; NextAuth/Auth.js for prototype.
 - **AI:** Vercel AI SDK v6 through AI Gateway → Claude (`anthropic/claude-...`). Cloud OCR for demo.
@@ -55,11 +55,13 @@ layer is weak, the product fails regardless of AI quality.
 - All AI inferences persisted with `{confidence, model_version, timestamp, human_override}`.
 
 ## Known limitations (prototype)
-- **neon-http has no transactions.** Multi-step mutations (dispatch/route, batch-forward,
-  postResponse, intake) run as sequential HTTP statements — a mid-sequence failure can leave a
-  case partially updated. For production, switch `db/client.ts` to `drizzle-orm/neon-serverless`
-  (Pool) and wrap these in `db.transaction`. Reference-number allocation retries on the unique
-  constraint to tolerate the intake race.
+- **Transactions:** dispatch/route, batch-forward, postResponse, and close run inside
+  `db.transaction` (node-postgres). Helpers (`recordAudit`, `notifyCitizen`, `startSlaTimer`)
+  accept an optional `Executor` so they join the caller's transaction. `createIntakeCase` is not
+  transactional by design — it retries reference allocation on the unique constraint, which can't
+  live inside a single aborting transaction.
+- Client components must never import a module that transitively imports `@/db/client` (pulls `pg`
+  into the browser bundle). Shared client/server constants live in `lib/constants.ts`.
 - OCR and voice transcription are deterministic stubs — swap for real providers (`lib/ocr.ts`,
   `lib/ai/transcribe.ts`).
 - Citizen lookup is by grievance ID (mobile+OTP is stubbed — needs an SMS gateway).
