@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens
+   E-Chitthi design system — Trust & Authority + Data-Dense Dashboard.
+   Semantic tokens only; never reference raw hex in components. */
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #1e40af;
+  --primary-foreground: #ffffff;
+  --secondary: #3b82f6;
+  --secondary-foreground: #ffffff;
+  --accent: #d97706;
+  --accent-foreground: #ffffff;
+
+  --muted: #e9eef6;
+  --muted-foreground: #475569;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --success: #15803d;
+  --warning: #b45309;
+
+  --border: #dbeafe;
+  --input: #cbd5e1;
+  --ring: #1e40af;
+
+  /* case status machine — used by status pills */
+  --status-received: #64748b;
+  --status-registered: #1e40af;
+  --status-under_review: #7c3aed;
+  --status-forwarded: #0891b2;
+  --status-awaiting: #b45309;
+  --status-action_received: #0d9488;
+  --status-closed: #15803d;
+  --status-reopened: #dc2626;
+
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: #0b1220;
+  --foreground: #e2e8f0;
+  --card: #111a2e;
+  --card-foreground: #e2e8f0;
+  --popover: #111a2e;
+  --popover-foreground: #e2e8f0;
+
+  --primary: #3b82f6;
+  --primary-foreground: #0b1220;
+  --secondary: #1e40af;
+  --secondary-foreground: #e2e8f0;
+  --accent: #f59e0b;
+  --accent-foreground: #0b1220;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --destructive: #ef4444;
+  --destructive-foreground: #0b1220;
+  --success: #22c55e;
+  --warning: #f59e0b;
+
+  --border: #1e293b;
+  --input: #334155;
+  --ring: #3b82f6;
+
+  --status-received: #94a3b8;
+  --status-registered: #60a5fa;
+  --status-under_review: #a78bfa;
+  --status-forwarded: #22d3ee;
+  --status-awaiting: #fbbf24;
+  --status-action_received: #2dd4bf;
+  --status-closed: #4ade80;
+  --status-reopened: #f87171;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-fira-sans);
+  --font-mono: var(--font-fira-code);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+}
+
+* {
+  border-color: var(--color-border);
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* tabular figures for IDs, dates, timers, data columns */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
