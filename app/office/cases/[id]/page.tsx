@@ -1,0 +1,122 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { getCaseDetail, getCaseTimeline, getLatestTriage } from "@/lib/queries";
+import { findRelatedCases } from "@/lib/duplicate";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatusBadge } from "@/components/status-badge";
+import { Timeline } from "@/components/timeline";
+import { TriagePanel } from "@/components/triage-panel";
+import { FileText } from "lucide-react";
+
+export default async function CaseWorkbench({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const detail = await getCaseDetail(id);
+  if (!detail) notFound();
+
+  const { case: c, documents } = detail;
+  const [timeline, triage, related] = await Promise.all([
+    getCaseTimeline(id),
+    getLatestTriage(id),
+    findRelatedCases(id),
+  ]);
+  const original = documents.find((d) => d.kind === "original");
+
+  return (
+    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-mono text-lg font-semibold tabular-nums">{c.referenceNumber}</h1>
+          <p className="text-sm text-muted-foreground">
+            {c.title ?? "Untitled"} · {c.district ?? "—"} · {c.sourceChannel.replace(/_/g, " ")}
+          </p>
+        </div>
+        <StatusBadge status={c.currentStatus} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Main: case summary + timeline (center of the case) */}
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Complaint</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <p className="whitespace-pre-wrap text-sm leading-relaxed">
+                {c.complaintText ?? "No complaint text captured."}
+              </p>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4 text-sm sm:grid-cols-3">
+                <Meta label="Category" value={c.category} />
+                <Meta label="Subcategory" value={c.subcategory} />
+                <Meta label="Priority" value={c.priority} />
+                <Meta label="Language" value={c.language} />
+                <Meta label="Urgency flag" value={c.urgencyFlag ? "Yes" : "No"} />
+                <Meta label="Received" value={new Date(c.intakeDatetime).toLocaleDateString()} />
+              </dl>
+              {original && (
+                <Link
+                  href={original.storageUrl}
+                  target="_blank"
+                  className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                >
+                  <FileText className="size-4" /> View source document
+                </Link>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Timeline</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Timeline events={timeline} />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Side: triage + related cases */}
+        <div className="flex flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Triage</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <TriagePanel caseId={c.id} status={c.currentStatus} suggestions={triage} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Related cases ({related.length})</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              {related.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No related cases found.</p>
+              ) : (
+                related.map((r) => (
+                  <Link
+                    key={r.id}
+                    href={`/office/cases/${r.id}`}
+                    className="flex items-center justify-between rounded-md border border-border p-2 text-sm hover:bg-muted"
+                  >
+                    <span className="font-mono text-xs tabular-nums">{r.referenceNumber}</span>
+                    <span className="text-xs text-muted-foreground">{r.reason}</span>
+                  </Link>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Meta({ label, value }: { label: string; value?: string | null }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="capitalize">{value ?? "—"}</dd>
+    </div>
+  );
+}

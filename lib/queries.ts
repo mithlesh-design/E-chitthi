@@ -1,6 +1,14 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/db/client";
-import { grievanceCases, caseDocuments, aiInferences } from "@/db/schema";
+import {
+  grievanceCases,
+  caseDocuments,
+  aiInferences,
+  caseStatusHistory,
+  caseCommunications,
+  caseActions,
+  caseResponses,
+} from "@/db/schema";
 import type { CaseStatus } from "@/lib/case-status";
 
 export async function getCasesByStatus(status: CaseStatus, limit = 50) {
@@ -42,4 +50,103 @@ export async function getCaseDetail(id: string) {
     .limit(1);
 
   return { case: caseRow, documents, latestExtraction: latestExtraction ?? null };
+}
+
+export async function getOpenQueue(limit = 100) {
+  return db
+    .select()
+    .from(grievanceCases)
+    .where(ne(grievanceCases.currentStatus, "closed"))
+    .orderBy(desc(grievanceCases.updatedAt))
+    .limit(limit);
+}
+
+export type TriageSuggestions = {
+  summary: string;
+  category: string;
+  subcategory: string;
+  suggestedDepartment: string;
+  urgency: string;
+  urgencyReason: string;
+  missingInfo: string[];
+  isAbusive: boolean;
+  isNonGrievance: boolean;
+  confidence: number;
+  modelVersion: string;
+  at: Date;
+};
+
+export async function getLatestTriage(caseId: string): Promise<TriageSuggestions | null> {
+  const [row] = await db
+    .select()
+    .from(aiInferences)
+    .where(and(eq(aiInferences.caseId, caseId), eq(aiInferences.type, "summary")))
+    .orderBy(desc(aiInferences.createdAt))
+    .limit(1);
+  if (!row) return null;
+  const o = row.output as Record<string, unknown>;
+  return {
+    summary: String(o.summary ?? ""),
+    category: String(o.category ?? ""),
+    subcategory: String(o.subcategory ?? ""),
+    suggestedDepartment: String(o.suggestedDepartment ?? ""),
+    urgency: String(o.urgency ?? ""),
+    urgencyReason: String(o.urgencyReason ?? ""),
+    missingInfo: Array.isArray(o.missingInfo) ? (o.missingInfo as string[]) : [],
+    isAbusive: Boolean(o.isAbusive),
+    isNonGrievance: Boolean(o.isNonGrievance),
+    confidence: row.confidence ?? 0,
+    modelVersion: row.modelVersion,
+    at: row.createdAt,
+  };
+}
+
+export type TimelineEvent = {
+  at: Date;
+  kind: "status" | "communication" | "action" | "response";
+  label: string;
+  detail?: string | null;
+  actorType?: string | null;
+};
+
+export async function getCaseTimeline(caseId: string): Promise<TimelineEvent[]> {
+  const [statuses, comms, actions, responses] = await Promise.all([
+    db.select().from(caseStatusHistory).where(eq(caseStatusHistory.caseId, caseId)),
+    db.select().from(caseCommunications).where(eq(caseCommunications.caseId, caseId)),
+    db.select().from(caseActions).where(eq(caseActions.caseId, caseId)),
+    db.select().from(caseResponses).where(eq(caseResponses.caseId, caseId)),
+  ]);
+
+  const events: TimelineEvent[] = [
+    ...statuses.map((s) => ({
+      at: s.createdAt,
+      kind: "status" as const,
+      label: s.fromStatus ? `${s.fromStatus} → ${s.toStatus}` : `Status: ${s.toStatus}`,
+      detail: s.note,
+      actorType: s.actorType,
+    })),
+    ...comms.map((m) => ({
+      at: m.createdAt,
+      kind: "communication" as const,
+      label: `${m.type.replace(/_/g, " ")} (${m.approvalState})`,
+      detail: m.subject,
+      actorType: "human",
+    })),
+    ...actions.map((a) => ({
+      at: a.createdAt,
+      kind: "action" as const,
+      label: a.actionType,
+      detail: a.note,
+      actorType: a.actorType,
+    })),
+    ...responses.map((r) => ({
+      at: r.submittedAt,
+      kind: "response" as const,
+      label: `Department ${r.responseType} response`,
+      detail: r.actionTaken,
+      actorType: "human",
+    })),
+  ];
+
+  return events.sort((a, b) => b.at.getTime() - a.at.getTime());
 }
