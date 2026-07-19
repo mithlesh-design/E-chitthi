@@ -1,82 +1,83 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ tokens
-   E-Chitthi design system — Trust & Authority + Data-Dense Dashboard.
-   Semantic tokens only; never reference raw hex in components. */
+   E-Chitthi — Government Grievance Management design system.
+   White-first, enterprise-grade, WCAG AA. Semantic tokens only. */
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* surfaces (white-first) */
+  --background: #ffffff;
+  --foreground: #111827;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #111827;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #111827;
 
-  --primary: #1e40af;
+  /* brand */
+  --primary: #1a73e8;
   --primary-foreground: #ffffff;
-  --secondary: #3b82f6;
+  --primary-hover: #174ea6;
+  --secondary: #174ea6;
   --secondary-foreground: #ffffff;
-  --accent: #d97706;
+  --accent: #00a389;
   --accent-foreground: #ffffff;
 
-  --muted: #e9eef6;
-  --muted-foreground: #475569;
-  --destructive: #dc2626;
+  /* neutral / support */
+  --muted: #f6f8fa;
+  --muted-foreground: #6b7280;
+  --subtle: #fbfcfd;
+
+  /* semantic */
+  --destructive: #d92d20;
   --destructive-foreground: #ffffff;
-  --success: #15803d;
-  --warning: #b45309;
+  --success: #039855;
+  --success-foreground: #ffffff;
+  --warning: #dc6803;
+  --info: #2e90fa;
 
-  --border: #dbeafe;
-  --input: #cbd5e1;
-  --ring: #1e40af;
+  /* lines */
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: #1a73e8;
 
-  /* case status machine — used by status pills */
-  --status-received: #64748b;
-  --status-registered: #1e40af;
-  --status-under_review: #7c3aed;
-  --status-forwarded: #0891b2;
-  --status-awaiting: #b45309;
-  --status-action_received: #0d9488;
-  --status-closed: #15803d;
-  --status-reopened: #dc2626;
+  /* case status pipeline */
+  --status-received: #6b7280;
+  --status-registered: #1a73e8;
+  --status-under_review: #6366f1;
+  --status-forwarded: #7c3aed;
+  --status-awaiting: #dc6803;
+  --status-action_received: #039855;
+  --status-closed: #059669;
+  --status-reopened: #e11d48;
 
-  --radius: 0.5rem;
+  --radius: 0.625rem; /* 10px base (buttons, inputs) */
 }
 
 .dark {
   --background: #0b1220;
-  --foreground: #e2e8f0;
+  --foreground: #f3f4f6;
   --card: #111a2e;
-  --card-foreground: #e2e8f0;
+  --card-foreground: #f3f4f6;
   --popover: #111a2e;
-  --popover-foreground: #e2e8f0;
-
-  --primary: #3b82f6;
+  --popover-foreground: #f3f4f6;
+  --primary: #4285f4;
   --primary-foreground: #0b1220;
-  --secondary: #1e40af;
-  --secondary-foreground: #e2e8f0;
-  --accent: #f59e0b;
+  --primary-hover: #6ea8fe;
+  --secondary: #2b7fff;
+  --secondary-foreground: #f3f4f6;
+  --accent: #00a389;
   --accent-foreground: #0b1220;
-
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --destructive: #ef4444;
+  --muted: #1f2937;
+  --muted-foreground: #9ca3af;
+  --subtle: #0f172a;
+  --destructive: #f97066;
   --destructive-foreground: #0b1220;
-  --success: #22c55e;
-  --warning: #f59e0b;
-
-  --border: #1e293b;
-  --input: #334155;
-  --ring: #3b82f6;
-
-  --status-received: #94a3b8;
-  --status-registered: #60a5fa;
-  --status-under_review: #a78bfa;
-  --status-forwarded: #22d3ee;
-  --status-awaiting: #fbbf24;
-  --status-action_received: #2dd4bf;
-  --status-closed: #4ade80;
-  --status-reopened: #f87171;
+  --success: #32d583;
+  --warning: #fdb022;
+  --info: #6ea8fe;
+  --border: #1f2937;
+  --input: #374151;
+  --ring: #4285f4;
 }
 
 @theme inline {
@@ -88,26 +89,36 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --font-sans: var(--font-fira-sans);
-  --font-mono: var(--font-fira-code);
+  --font-sans: var(--font-inter), "Noto Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
 
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
+  /* radius scale — button/input 10, card 12, modal 20 */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.25rem;
+
+  /* elevation — minimal shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 
 * {
@@ -117,11 +128,11 @@
 body {
   background: var(--color-background);
   color: var(--color-foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* tabular figures for IDs, dates, timers, data columns */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

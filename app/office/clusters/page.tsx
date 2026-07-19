@@ -8,7 +8,7 @@ export default async function ClustersPage() {
   const [clusters, groups] = await Promise.all([suggestClusters(), getGroups()]);
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
       <div>
         <h1 className="text-xl font-semibold">Clusters &amp; groups</h1>
         <p className="text-sm text-muted-foreground">
@@ -58,10 +58,10 @@ export default async function ClustersPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="px-5 py-3 font-medium">Title</th>
-                  <th className="px-5 py-3 font-medium">Category</th>
-                  <th className="px-5 py-3 font-medium text-right">Cases</th>
-                  <th className="px-5 py-3 font-medium">Created</th>
+                  <th className="px-6 py-4 font-medium">Title</th>
+                  <th className="px-6 py-4 font-medium">Category</th>
+                  <th className="px-6 py-4 font-medium text-right">Cases</th>
+                  <th className="px-6 py-4 font-medium">Created</th>
                 </tr>
               </thead>
               <tbody>
@@ -74,14 +74,14 @@ export default async function ClustersPage() {
                 ) : (
                   groups.map((g) => (
                     <tr key={g.id} className="border-b border-border hover:bg-muted">
-                      <td className="px-5 py-3">
+                      <td className="px-6 py-4">
                         <Link href={`/office/groups/${g.id}`} className="text-primary hover:underline">
                           {g.title}
                         </Link>
                       </td>
-                      <td className="px-5 py-3 capitalize text-muted-foreground">{g.category ?? "—"}</td>
-                      <td className="px-5 py-3 text-right tabular-nums">{g.size}</td>
-                      <td className="px-5 py-3 tabular-nums text-muted-foreground">
+                      <td className="px-6 py-4 capitalize text-muted-foreground">{g.category ?? "—"}</td>
+                      <td className="px-6 py-4 text-right tabular-nums">{g.size}</td>
+                      <td className="px-6 py-4 tabular-nums text-muted-foreground">
                         {new Date(g.createdAt).toLocaleDateString()}
                       </td>
                     </tr>

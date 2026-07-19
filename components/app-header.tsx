@@ -25,7 +25,7 @@ export function AppHeader({
   area: string;
 }) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-card px-5">
+    <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-border bg-card px-6">
       <div className="text-sm font-medium text-muted-foreground">{area}</div>
       <div className="flex items-center gap-4">
         <div className="text-right">

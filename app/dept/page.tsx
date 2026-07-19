@@ -26,7 +26,7 @@ export default async function DeptInbox() {
   const cases = await getDepartmentInbox(departmentId);
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
       <div>
         <h1 className="text-xl font-semibold">Assigned cases</h1>
         <p className="text-sm text-muted-foreground">
@@ -43,10 +43,10 @@ export default async function DeptInbox() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="px-5 py-3 font-medium">Reference</th>
-                  <th className="px-5 py-3 font-medium">Subject</th>
-                  <th className="px-5 py-3 font-medium">Priority</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-6 py-4 font-medium">Reference</th>
+                  <th className="px-6 py-4 font-medium">Subject</th>
+                  <th className="px-6 py-4 font-medium">Priority</th>
+                  <th className="px-6 py-4 font-medium">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -59,7 +59,7 @@ export default async function DeptInbox() {
                 ) : (
                   cases.map((c) => (
                     <tr key={c.id} className="border-b border-border hover:bg-muted">
-                      <td className="px-5 py-3">
+                      <td className="px-6 py-4">
                         <Link
                           href={`/dept/cases/${c.id}`}
                           className="font-mono text-xs tabular-nums text-primary hover:underline"
@@ -67,9 +67,9 @@ export default async function DeptInbox() {
                           {c.referenceNumber}
                         </Link>
                       </td>
-                      <td className="px-5 py-3">{c.title ?? "—"}</td>
-                      <td className="px-5 py-3 capitalize text-muted-foreground">{c.priority}</td>
-                      <td className="px-5 py-3">
+                      <td className="px-6 py-4">{c.title ?? "—"}</td>
+                      <td className="px-6 py-4 capitalize text-muted-foreground">{c.priority}</td>
+                      <td className="px-6 py-4">
                         <StatusBadge status={c.currentStatus} />
                       </td>
                     </tr>

@@ -6,7 +6,7 @@ export default async function DispatchLog() {
   const items = await getDispatchLog();
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
       <div>
         <h1 className="text-xl font-semibold">Dispatch log</h1>
         <p className="text-sm text-muted-foreground">
@@ -23,10 +23,10 @@ export default async function DispatchLog() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="px-5 py-3 font-medium">Type</th>
-                  <th className="px-5 py-3 font-medium">Subject</th>
-                  <th className="px-5 py-3 font-medium">Channel</th>
-                  <th className="px-5 py-3 font-medium">Dispatched</th>
+                  <th className="px-6 py-4 font-medium">Type</th>
+                  <th className="px-6 py-4 font-medium">Subject</th>
+                  <th className="px-6 py-4 font-medium">Channel</th>
+                  <th className="px-6 py-4 font-medium">Dispatched</th>
                 </tr>
               </thead>
               <tbody>
@@ -39,16 +39,16 @@ export default async function DispatchLog() {
                 ) : (
                   items.map((c) => (
                     <tr key={c.id} className="border-b border-border hover:bg-muted">
-                      <td className="px-5 py-3 capitalize">
+                      <td className="px-6 py-4 capitalize">
                         <Link href={`/office/correspondence/${c.id}`} className="text-primary hover:underline">
                           {c.type.replace(/_/g, " ")}
                         </Link>
                       </td>
-                      <td className="px-5 py-3">{c.subject ?? "—"}</td>
-                      <td className="px-5 py-3 capitalize text-muted-foreground">
+                      <td className="px-6 py-4">{c.subject ?? "—"}</td>
+                      <td className="px-6 py-4 capitalize text-muted-foreground">
                         {c.channel?.replace(/_/g, " ") ?? "—"}
                       </td>
-                      <td className="px-5 py-3 tabular-nums text-muted-foreground">
+                      <td className="px-6 py-4 tabular-nums text-muted-foreground">
                         {c.dispatchedAt ? new Date(c.dispatchedAt).toLocaleString() : "—"}
                       </td>
                     </tr>

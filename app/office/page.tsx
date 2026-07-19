@@ -17,7 +17,7 @@ export default async function OfficeDashboard() {
   ];
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold">Dashboard</h1>
@@ -52,11 +52,11 @@ export default async function OfficeDashboard() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="px-5 py-3 font-medium">Reference</th>
-                  <th className="px-5 py-3 font-medium">Subject</th>
-                  <th className="px-5 py-3 font-medium">District</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Updated</th>
+                  <th className="px-6 py-4 font-medium">Reference</th>
+                  <th className="px-6 py-4 font-medium">Subject</th>
+                  <th className="px-6 py-4 font-medium">District</th>
+                  <th className="px-6 py-4 font-medium">Status</th>
+                  <th className="px-6 py-4 font-medium">Updated</th>
                 </tr>
               </thead>
               <tbody>
@@ -69,13 +69,13 @@ export default async function OfficeDashboard() {
                 ) : (
                   recent.map((c) => (
                     <tr key={c.id} className="border-b border-border hover:bg-muted">
-                      <td className="px-5 py-3 font-mono text-xs tabular-nums">{c.referenceNumber}</td>
-                      <td className="px-5 py-3">{c.title ?? "—"}</td>
-                      <td className="px-5 py-3">{c.district ?? "—"}</td>
-                      <td className="px-5 py-3">
+                      <td className="px-6 py-4 font-mono text-xs tabular-nums">{c.referenceNumber}</td>
+                      <td className="px-6 py-4">{c.title ?? "—"}</td>
+                      <td className="px-6 py-4">{c.district ?? "—"}</td>
+                      <td className="px-6 py-4">
                         <StatusBadge status={c.currentStatus} />
                       </td>
-                      <td className="px-5 py-3 tabular-nums text-muted-foreground">
+                      <td className="px-6 py-4 tabular-nums text-muted-foreground">
                         {new Date(c.updatedAt).toLocaleDateString()}
                       </td>
                     </tr>

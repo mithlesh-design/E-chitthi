@@ -15,7 +15,7 @@ export default async function SearchPage({
   const results = q ? await searchGrievances(q) : [];
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
       <div>
         <h1 className="text-xl font-semibold">Search</h1>
         <p className="text-sm text-muted-foreground">
@@ -40,10 +40,10 @@ export default async function SearchPage({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                    <th className="px-5 py-3 font-medium">Reference</th>
-                    <th className="px-5 py-3 font-medium">Subject</th>
-                    <th className="px-5 py-3 font-medium">Complainant</th>
-                    <th className="px-5 py-3 font-medium">Status</th>
+                    <th className="px-6 py-4 font-medium">Reference</th>
+                    <th className="px-6 py-4 font-medium">Subject</th>
+                    <th className="px-6 py-4 font-medium">Complainant</th>
+                    <th className="px-6 py-4 font-medium">Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -56,7 +56,7 @@ export default async function SearchPage({
                   ) : (
                     results.map((r) => (
                       <tr key={r.id} className="border-b border-border hover:bg-muted">
-                        <td className="px-5 py-3">
+                        <td className="px-6 py-4">
                           <Link
                             href={`/office/cases/${r.id}`}
                             className="font-mono text-xs tabular-nums text-primary hover:underline"
@@ -64,9 +64,9 @@ export default async function SearchPage({
                             {r.referenceNumber}
                           </Link>
                         </td>
-                        <td className="px-5 py-3">{r.title ?? "—"}</td>
-                        <td className="px-5 py-3 text-muted-foreground">{r.citizenName ?? "—"}</td>
-                        <td className="px-5 py-3">
+                        <td className="px-6 py-4">{r.title ?? "—"}</td>
+                        <td className="px-6 py-4 text-muted-foreground">{r.citizenName ?? "—"}</td>
+                        <td className="px-6 py-4">
                           <StatusBadge status={r.status} />
                         </td>
                       </tr>

@@ -27,7 +27,7 @@ export default async function AnalyticsPage() {
   ];
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold">Analytics</h1>
@@ -88,10 +88,10 @@ export default async function AnalyticsPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                    <th className="px-5 py-3 font-medium">Department</th>
-                    <th className="px-5 py-3 font-medium text-right">Assigned</th>
-                    <th className="px-5 py-3 font-medium text-right">Responded</th>
-                    <th className="px-5 py-3 font-medium text-right">Breached</th>
+                    <th className="px-6 py-4 font-medium">Department</th>
+                    <th className="px-6 py-4 font-medium text-right">Assigned</th>
+                    <th className="px-6 py-4 font-medium text-right">Responded</th>
+                    <th className="px-6 py-4 font-medium text-right">Breached</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -104,11 +104,11 @@ export default async function AnalyticsPage() {
                   ) : (
                     responsiveness.map((d) => (
                       <tr key={d.name} className="border-b border-border">
-                        <td className="px-5 py-3">{d.name}</td>
-                        <td className="px-5 py-3 text-right tabular-nums">{d.assigned}</td>
-                        <td className="px-5 py-3 text-right tabular-nums text-success">{d.responded}</td>
+                        <td className="px-6 py-4">{d.name}</td>
+                        <td className="px-6 py-4 text-right tabular-nums">{d.assigned}</td>
+                        <td className="px-6 py-4 text-right tabular-nums text-success">{d.responded}</td>
                         <td
-                          className={`px-5 py-3 text-right tabular-nums ${d.breached > 0 ? "text-destructive font-medium" : ""}`}
+                          className={`px-6 py-4 text-right tabular-nums ${d.breached > 0 ? "text-destructive font-medium" : ""}`}
                         >
                           {d.breached}
                         </td>

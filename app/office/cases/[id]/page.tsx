@@ -49,7 +49,7 @@ export default async function CaseWorkbench({ params }: { params: Promise<{ id: 
     | undefined;
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-mono text-lg font-semibold tabular-nums">{c.referenceNumber}</h1>

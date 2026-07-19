@@ -34,15 +34,15 @@ export default async function GroupDetail({ params }: { params: Promise<{ id: st
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="px-5 py-3 font-medium">Reference</th>
-                  <th className="px-5 py-3 font-medium">Subject</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-6 py-4 font-medium">Reference</th>
+                  <th className="px-6 py-4 font-medium">Subject</th>
+                  <th className="px-6 py-4 font-medium">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {members.map((m) => (
                   <tr key={m.id} className="border-b border-border hover:bg-muted">
-                    <td className="px-5 py-3">
+                    <td className="px-6 py-4">
                       <Link
                         href={`/office/cases/${m.id}`}
                         className="font-mono text-xs tabular-nums text-primary hover:underline"
@@ -50,8 +50,8 @@ export default async function GroupDetail({ params }: { params: Promise<{ id: st
                         {m.referenceNumber}
                       </Link>
                     </td>
-                    <td className="px-5 py-3">{m.title ?? "—"}</td>
-                    <td className="px-5 py-3">
+                    <td className="px-6 py-4">{m.title ?? "—"}</td>
+                    <td className="px-6 py-4">
                       <StatusBadge status={m.currentStatus} />
                     </td>
                   </tr>
