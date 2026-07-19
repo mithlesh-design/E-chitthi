@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>E-Chitthi — Full User Journey</title>
+<style>
+  :root {
+    --navy: #1e3a8a; --primary: #1e40af; --secondary: #3b82f6; --accent: #b45309;
+    --ink: #0f172a; --muted: #475569; --line: #dbeafe; --bg: #ffffff; --soft: #f1f5f9;
+    --teal: #0d9488; --purple: #7c3aed; --cyan: #0891b2; --slate: #475569;
+    --green: #15803d; --amber: #b45309; --red: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: var(--ink); margin: 0; font-size: 11px; line-height: 1.55;
+  }
+  @page { size: A4; margin: 16mm 15mm; }
+  h1, h2, h3 { color: var(--navy); margin: 0; font-weight: 700; }
+  .mono { font-family: "SF Mono", "Courier New", monospace; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* ---------- cover ---------- */
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .brandmark { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+  .logo { width: 44px; height: 44px; border-radius: 10px; background: var(--primary); color: #fff;
+          display: grid; place-items: center; font-size: 22px; font-weight: 700; }
+  .cover h1 { font-size: 42px; line-height: 1.1; letter-spacing: -0.5px; }
+  .cover .sub { font-size: 15px; color: var(--muted); margin-top: 14px; max-width: 460px; }
+  .cover .kicker { color: var(--accent); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-size: 11px; }
+  .cover .meta { margin-top: 46px; display: flex; gap: 34px; }
+  .cover .meta div .l { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .cover .meta div .v { font-size: 13px; font-weight: 600; margin-top: 3px; }
+  .rule { height: 4px; width: 64px; background: var(--accent); border-radius: 2px; margin: 22px 0; }
+
+  /* ---------- sections ---------- */
+  .section { page-break-before: always; }
+  .sec-head { display: flex; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 16px; }
+  .sec-num { color: var(--accent); font-weight: 700; font-size: 13px; }
+  .sec-head h2 { font-size: 20px; }
+  p { margin: 0 0 10px; color: #1e293b; }
+  .lead { font-size: 12.5px; color: var(--muted); }
+
+  /* ---------- pipeline ---------- */
+  .pipe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0 6px; }
+  .pstage { display: flex; align-items: center; gap: 6px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+          background: var(--soft); border-radius: 999px; padding: 4px 11px; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .arrow { color: #94a3b8; font-weight: 700; }
+
+  /* ---------- role legend ---------- */
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin: 12px 0 4px; }
+  .rb { display: inline-flex; align-items: center; gap: 7px; font-size: 10.5px; }
+  .badge { display: inline-block; color: #fff; border-radius: 5px; padding: 2px 8px; font-size: 9.5px; font-weight: 700; letter-spacing: .2px; }
+
+  /* ---------- journey steps ---------- */
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; page-break-inside: avoid; margin-bottom: 12px; }
+  .rail { display: flex; flex-direction: column; align-items: center; }
+  .snum { width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: #fff;
+          display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+  .line { flex: 1; width: 2px; background: var(--line); margin-top: 4px; min-height: 8px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
+  .card .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .card h3 { font-size: 13px; }
+  .card .who { display: flex; align-items: center; gap: 8px; }
+  .card .act { font-size: 11px; color: var(--muted); margin: 2px 0 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: 6px; }
+  .kv .k { font-size: 8.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+  .kv .v { font-size: 10.5px; }
+  .sys { background: var(--soft); border-radius: 7px; padding: 7px 10px; margin-top: 8px; font-size: 10.5px; }
+  .sys b { color: var(--navy); }
+  .guard { border-left: 3px solid var(--accent); padding: 4px 0 4px 9px; margin-top: 8px; font-size: 10px; color: #7c4a08; background: #fffbeb; border-radius: 0 6px 6px 0; }
+  .guard b { color: var(--accent); }
+  .cz { border-left: 3px solid var(--teal); padding: 4px 0 4px 9px; margin-top: 8px; font-size: 10px; color: #115e59; background: #f0fdfa; border-radius: 0 6px 6px 0; }
+  .cz b { color: var(--teal); }
+
+  .statuspill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+                border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 700; background: #fff; }
+
+  /* ---------- tables / governance ---------- */
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 7px 9px; font-size: 10.5px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .6px; }
+  .foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 9px; color: var(--muted); display: flex; justify-content: space-between; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .note { background: var(--soft); border-radius: 9px; padding: 12px 14px; }
+  .note h3 { font-size: 12px; margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="brandmark">
+    <div class="logo">ई</div>
+    <div style="font-size:17px;font-weight:700;color:var(--navy)">E-Chitthi</div>
+  </div>
+  <div class="kicker">AI-Assisted Public Grievance Management Platform</div>
+  <div class="rule"></div>
+  <h1>The Full<br/>User Journey</h1>
+  <div class="sub">One grievance, cradle to grave — followed across every role from citizen submission
+  to closure and status tracking. Workflow-first, AI-assisted, human-controlled, and fully auditable.</div>
+  <div class="meta">
+    <div><div class="l">Sample case</div><div class="v mono">GRV / 2026 / 000042</div></div>
+    <div><div class="l">Theme</div><div class="v">Police — FIR registration</div></div>
+    <div><div class="l">Stages</div><div class="v">7 statuses · 17 steps</div></div>
+    <div><div class="l">Roles involved</div><div class="v">5</div></div>
+  </div>
+</section>
+
+<!-- ============================ OVERVIEW ============================ -->
+<section class="section">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Overview</h2></div>
+  <p class="lead">This document traces a single grievance through the entire platform. A citizen submits
+  a complaint that the police station refused to register an FIR; the office digitizes, triages, and
+  forwards it; the department acts and reports back; the office closes it; and the citizen sees a plain,
+  milestone-based status the whole way through.</p>
+
+  <h3 style="font-size:13px;margin:14px 0 6px">The people in this journey</h3>
+  <div class="legend">
+    <span class="rb"><span class="badge" style="background:var(--teal)">CITIZEN</span> Submits, tracks, responds</span>
+    <span class="rb"><span class="badge" style="background:var(--slate)">INWARD CLERK</span> Digitizes &amp; registers intake</span>
+    <span class="rb"><span class="badge" style="background:var(--primary)">GRIEVANCE OFFICER</span> Reviews, routes, closes</span>
+    <span class="rb"><span class="badge" style="background:var(--purple)">SIGNATORY</span> Signs &amp; dispatches</span>
+    <span class="rb"><span class="badge" style="background:var(--cyan)">DEPARTMENT</span> Acts &amp; reports back</span>
+  </div>
+
+  <h3 style="font-size:13px;margin:18px 0 4px">The case lifecycle</h3>
+  <p class="lead" style="margin-bottom:6px">Every grievance moves through one auditable status pipeline.
+  A case never closes on forwarding — closure is a separate, deliberate, human decision.</p>
+  <div class="pipe">
+    <span class="pill"><span class="dot" style="background:#64748b"></span>Received</span><span class="arrow">→</span>
+    <span class="pill"><span class="dot" style="background:#1e40af"></span>Registered</span><span class="arrow">→</span>
+    <span class="pill"><span class="dot" style="background:#7c3aed"></span>Under review</span><span class="arrow">→</span>
+    <span class="pill"><span class="dot" style="background:#0891b2"></span>Forwarded</span><span class="arrow">→</span>
+    <span class="pill"><span class="dot" style="background:#b45309"></span>Awaiting dept.</span><span class="arrow">→</span>
+    <span class="pill"><span class="dot" style="background:#0d9488"></span>Action received</span><span class="arrow">→</span>
+    <span class="pill"><span class="dot" style="background:#15803d"></span>Closed</span>
+  </div>
+
+  <div class="two" style="margin-top:18px">
+    <div class="note">
+      <h3>What AI does here</h3>
+      <p style="margin:0;font-size:10.5px;color:#334155">Reads and summarizes the complaint, suggests category,
+      department and urgency, flags duplicates and missing info, drafts the forwarding letter, and scores the
+      department's response. Every AI output is a <b>suggestion</b> — confidence-scored, editable, and never
+      applied until a human accepts it.</p>
+    </div>
+    <div class="note">
+      <h3>What stays human</h3>
+      <p style="margin:0;font-size:10.5px;color:#334155">Registration, routing approval, the digital signature,
+      dispatch, the department's action note, and closure. Each is gated by a specific permission that AI can
+      never hold, and each writes an audit record separating machine suggestion from human decision.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ JOURNEY ============================ -->
+<section class="section">
+  <div class="sec-head"><span class="sec-num">02</span><h2>The journey, step by step</h2></div>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="rail"><div class="snum">1</div><div class="line"></div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--teal)">CITIZEN</span><h3>Submits a grievance</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#64748b"></span>Received</span>
+      </div>
+      <div class="act">Asha Devi files a complaint on the public portal: the local station refused to register her FIR.</div>
+      <div class="grid2">
+        <div class="kv"><div class="k">Channel</div><div class="v">Web portal (also: letter, email, mobile, call centre)</div></div>
+        <div class="kv"><div class="k">Result</div><div class="v mono">Grievance ID GRV/2026/000042 issued</div></div>
+      </div>
+      <div class="sys"><b>System:</b> generates the unique reference, records source channel + timestamp, creates the raw intake record, and issues an acknowledgment the citizen can download.</div>
+      <div class="cz"><b>Citizen sees:</b> a confirmation with the grievance ID and a printable acknowledgment.</div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="rail"><div class="snum">2</div><div class="line"></div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--slate)">INWARD CLERK</span><h3>Verifies &amp; registers</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#1e40af"></span>Registered</span>
+      </div>
+      <div class="act">For a paper origin the clerk scans the letter; OCR extracts the fields; the clerk confirms them and registers.</div>
+      <div class="grid2">
+        <div class="kv"><div class="k">AI assist</div><div class="v">OCR text stored separately, confidence-scored; low confidence auto-flagged for manual check</div></div>
+        <div class="kv"><div class="k">Human gate</div><div class="v">Metadata confirmed before the case is registered</div></div>
+      </div>
+      <div class="sys"><b>System:</b> validates category, district and priority; moves <span class="mono">received → registered</span>; versions any human edits.</div>
+      <div class="guard"><b>Guardrail:</b> the document viewer sits beside the extracted fields so a human validates every value before registration.</div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="rail"><div class="snum">3</div><div class="line"></div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--primary)">GRIEVANCE OFFICER</span><h3>Opens the case &amp; runs AI triage</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#7c3aed"></span>Under review</span>
+      </div>
+      <div class="act">The officer begins review and asks the assistant to triage — a 3–5 line summary, suggested department, urgency, duplicates and missing info.</div>
+      <div class="grid2">
+        <div class="kv"><div class="k">AI output</div><div class="v">Summary + Police Dept. suggestion + high urgency, each with a confidence score and model version</div></div>
+        <div class="kv"><div class="k">Case record</div><div class="v">Unchanged — suggestions are stored, not applied</div></div>
+      </div>
+      <div class="sys"><b>System:</b> writes AI suggestions as inference records (machine actor); the case fields stay exactly as they were.</div>
+      <div class="guard"><b>Guardrail:</b> AI never has final authority. The officer reviews the summary, then explicitly <i>applies</i> the fields as a human decision.</div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="rail"><div class="snum">4</div><div class="line"></div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--primary)">GRIEVANCE OFFICER</span><h3>Drafts, then signs off the forwarding letter</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#7c3aed"></span>Under review</span>
+      </div>
+      <div class="act">AI drafts a forwarding letter to the Police Department from an approved template + case data + office policy; the officer edits and submits it for approval, then approves it.</div>
+      <div class="grid2">
+        <div class="kv"><div class="k">Approval chain</div><div class="v mono">draft → pending → approved</div></div>
+        <div class="kv"><div class="k">Policy-aware</div><div class="v">Draft grounded in the police-grievance policy (15-day action window)</div></div>
+      </div>
+      <div class="sys"><b>System:</b> the letter advances one approval state at a time; non-adjacent jumps are rejected and every transition is audited.</div>
+      <div class="guard"><b>Guardrail:</b> drafting and approving require distinct permissions; nothing can be dispatched from an unapproved state.</div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <div class="rail"><div class="snum">5</div><div class="line"></div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--purple)">SIGNATORY</span><h3>Signs &amp; dispatches → routes to the department</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#0891b2"></span>Forwarded</span>
+      </div>
+      <div class="act">The signatory applies the digital signature and dispatches the letter to the Police Department.</div>
+      <div class="grid2">
+        <div class="kv"><div class="k">Atomic on dispatch</div><div class="v">Case → forwarded · department assigned as owner · SLA clock started · citizen notified · dispatch logged</div></div>
+        <div class="kv"><div class="k">Not closed</div><div class="v">Forwarding never closes the case</div></div>
+      </div>
+      <div class="sys"><b>System:</b> one transaction commits the routing, the SLA timer, the assignment, the citizen notification and the immutable dispatch entry — all together, or not at all.</div>
+      <div class="guard"><b>Guardrail:</b> only the signatory role can sign and dispatch. Officers route; signatories sign — the powers are separated.</div>
+    </div>
+  </div>
+
+  <!-- STEP 6 (citizen mid-track) -->
+  <div class="step">
+    <div class="rail"><div class="snum">6</div><div class="line"></div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--teal)">CITIZEN</span><h3>Tracks the grievance</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#0891b2"></span>Forwarded</span>
+      </div>
+      <div class="act">Asha looks up her grievance by ID and sees a plain-language milestone timeline.</div>
+      <div class="sys"><b>System:</b> exposes only public-safe milestones — <i>Received → Registered → Under review → Forwarded to department</i>.</div>
+      <div class="cz"><b>Citizen sees:</b> "Forwarded to department." Internal notes, AI summaries, officer identities and letter contents are never shown.</div>
+    </div>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="step">
+    <div class="rail"><div class="snum">7</div><div class="line"></div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--cyan)">DEPARTMENT</span><h3>Accepts the case</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#b45309"></span>Awaiting dept. response</span>
+      </div>
+      <div class="act">The Police Department's nodal officer opens the forwarded case in the department portal and accepts it.</div>
+      <div class="sys"><b>System:</b> moves <span class="mono">forwarded → awaiting dept. response</span>; the SLA countdown and reminders are now live against the department.</div>
+      <div class="guard"><b>Guardrail:</b> a department can only see and act on cases assigned to it — never another department's, and never internal office notes.</div>
+    </div>
+  </div>
+
+  <!-- STEP 8 -->
+  <div class="step">
+    <div class="rail"><div class="snum">8</div><div class="line"></div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--cyan)">DEPARTMENT</span><h3>Posts an interim, then the final action</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#0d9488"></span>Action received</span>
+      </div>
+      <div class="act">The department posts an interim update ("forwarded to the SHO"), then a final action-taken report ("FIR registered; investigation initiated") with an optional attachment.</div>
+      <div class="grid2">
+        <div class="kv"><div class="k">Interim</div><div class="v">Recorded; status stays "awaiting"</div></div>
+        <div class="kv"><div class="k">Final</div><div class="v">Moves case → action received; citizen notified</div></div>
+      </div>
+      <div class="sys"><b>System:</b> AI scores the response against the original complaint (completeness / relevance / recommendation) as advisory input for the officer.</div>
+      <div class="guard"><b>Guardrail:</b> a department cannot report an action without an action note. Only a <i>final</i> report advances the case.</div>
+    </div>
+  </div>
+
+  <!-- STEP 9 -->
+  <div class="step">
+    <div class="rail"><div class="snum">9</div><div class="line"></div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--primary)">GRIEVANCE OFFICER</span><h3>Accepts the action &amp; closes</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#15803d"></span>Closed</span>
+      </div>
+      <div class="act">The officer reviews the action (with the AI quality score as guidance), then closes the case with a reason and note.</div>
+      <div class="grid2">
+        <div class="kv"><div class="k">Closure reason</div><div class="v">Final action accepted</div></div>
+        <div class="kv"><div class="k">Recorded</div><div class="v">Reason, note, authority, timestamp, citizen notice</div></div>
+      </div>
+      <div class="sys"><b>System:</b> writes the closure record atomically and notifies the citizen; if unsatisfied, the citizen may request a reopen per policy.</div>
+      <div class="guard"><b>Guardrail:</b> closure is policy-gated and permissioned — a case cannot be closed from "forwarded", and never without a reason and note.</div>
+    </div>
+  </div>
+
+  <!-- STEP 10 -->
+  <div class="step">
+    <div class="rail"><div class="snum">10</div></div>
+    <div class="card">
+      <div class="top">
+        <div class="who"><span class="badge" style="background:var(--teal)">CITIZEN</span><h3>Sees the outcome</h3></div>
+        <span class="statuspill"><span class="dot" style="background:#15803d"></span>Closed</span>
+      </div>
+      <div class="act">Asha checks the status once more and sees the grievance closed, with the option to request a reopen.</div>
+      <div class="cz"><b>Citizen sees:</b> "Closed." A milestone-based history and a plain outcome — no bureaucratic jargon.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CITIZEN TRACK ============================ -->
+<section class="section">
+  <div class="sec-head"><span class="sec-num">03</span><h2>The citizen's parallel view</h2></div>
+  <p class="lead">Throughout the journey the citizen sees a separate, public-safe track — milestones only,
+  in plain language, with a notification at each transition. This is the visibility that was missing
+  when status meant "the office searches old records when you call."</p>
+  <table>
+    <thead><tr><th style="width:22%">Milestone</th><th style="width:20%">When</th><th>What the citizen is told</th></tr></thead>
+    <tbody>
+      <tr><td><b>Received</b></td><td>On submission</td><td>Grievance ID issued + downloadable acknowledgment</td></tr>
+      <tr><td><b>Registered</b></td><td>After clerk verifies</td><td>Complaint recorded and in the system</td></tr>
+      <tr><td><b>Under review</b></td><td>Officer opens it</td><td>Being examined by the grievance cell</td></tr>
+      <tr><td><b>Forwarded to department</b></td><td>On dispatch</td><td>Sent to the concerned department for action</td></tr>
+      <tr><td><b>Awaiting department response</b></td><td>Department accepts</td><td>Department is acting; SLA running</td></tr>
+      <tr><td><b>Action received</b></td><td>Final report filed</td><td>Department has reported the action taken</td></tr>
+      <tr><td><b>Closed</b></td><td>Officer closes</td><td>Resolved — with a reopen option if unsatisfied</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="margin-top:14px">
+    <h3>Privacy by design</h3>
+    <p style="margin:0;font-size:10.5px;color:#334155">The citizen view is a strict projection: it carries only
+    the reference, subject, district and milestone timeline. Internal notes, AI inferences, officer identities and
+    the contents of official letters are never part of it.</p>
+  </div>
+</section>
+
+<!-- ============================ GOVERNANCE ============================ -->
+<section class="section">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Governance enforced along the way</h2></div>
+  <p class="lead">The same journey demonstrates the platform's non-negotiable rules. Each is enforced in code
+  and leaves an observable record.</p>
+  <table>
+    <thead><tr><th style="width:34%">Rule</th><th>How this journey proves it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Workflow first, AI second</b></td><td>AI summarizes, suggests and drafts — but registration, routing, signing and closure are all human steps.</td></tr>
+      <tr><td><b>AI is never final</b></td><td>Triage wrote suggestions without changing the case; the officer applied them as a separate human action.</td></tr>
+      <tr><td><b>Human approval for anything official</b></td><td>The forwarding letter passed draft → approve → sign → dispatch, each behind its own permission.</td></tr>
+      <tr><td><b>Separation of powers</b></td><td>Officers route; only the signatory signs and dispatches.</td></tr>
+      <tr><td><b>Never auto-close on forwarding</b></td><td>Dispatch set the case to "forwarded" with closure untouched; closing was a later, deliberate act.</td></tr>
+      <tr><td><b>Department accountability</b></td><td>Acceptance started an SLA clock; a task can't be reported without an action note.</td></tr>
+      <tr><td><b>Complete, attributed audit trail</b></td><td>Every step recorded an event — machine (AI), human (staff) and system (SLA / notifications) actors all present, append-only.</td></tr>
+      <tr><td><b>Atomicity</b></td><td>Dispatch and the final response each commit their many writes in a single transaction — all or nothing.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two" style="margin-top:16px">
+    <div class="note">
+      <h3>What this solves</h3>
+      <p style="margin:0;font-size:10.5px;color:#334155">Faster intake, correct routing, standardized official
+      correspondence, and — the hard part — reliable visibility of what happened <i>after</i> a complaint was
+      forwarded, for both staff and the citizen.</p>
+    </div>
+    <div class="note">
+      <h3>Verified, not just described</h3>
+      <p style="margin:0;font-size:10.5px;color:#334155">This exact journey runs as an automated end-to-end test
+      against a real database, asserting the state at every milestone and all eight governance rules above.</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>E-Chitthi — AI-Assisted Public Grievance Management Platform</span>
+    <span>Full User Journey · Sample case GRV/2026/000042</span>
+  </div>
+</section>
+
+</body>
+</html>
