@@ -17,7 +17,8 @@
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:integration": "npm run test:db:setup && DATABASE_URL=postgresql://shaktimishra@localhost:5432/echitthi_test vitest run --config vitest.integration.config.ts",
     "test:watch": "DATABASE_URL=postgresql://shaktimishra@localhost:5432/echitthi_test vitest --config vitest.integration.config.ts",
-    "test:db:setup": "bash scripts/test-db-setup.sh"
+    "test:db:setup": "bash scripts/test-db-setup.sh",
+    "db:seed:large": "tsx --env-file=.env.local db/seed-large.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.6.1",
